@@ -1,0 +1,11 @@
+{
+  "search_metadata": { "google_hotels_url": "https://www.google.com/travel/hotels?tokyo=1" },
+  "properties": [
+    { "name": "Shinjuku Granbell", "property_token": "tokyo-1", "link": "https://hotel.example/1", "rate_per_night": { "extracted_display_price": 140000 }, "total_rate": { "extracted_display_price": 420000 }, "overall_rating": 4.2, "reviews": 530, "extracted_hotel_class": 4, "images": [{ "thumbnail": "https://image.example/1.jpg" }] },
+    { "name": "Tokyo Stay", "property_token": "tokyo-2", "rate_per_night": { "extracted_display_price": 90000 }, "total_rate": { "extracted_display_price": 270000 } },
+    { "name": "Park Hotel", "property_token": "tokyo-3", "rate_per_night": { "extracted_display_price": 220000 }, "total_rate": { "extracted_display_price": 660000 } },
+    { "name": "Budget Inn", "property_token": "tokyo-4", "rate_per_night": { "extracted_display_price": 70000 }, "total_rate": { "extracted_display_price": 210000 } },
+    { "name": "City Hotel", "property_token": "tokyo-5", "rate_per_night": { "extracted_display_price": 110000 }, "total_rate": { "extracted_display_price": 330000 } },
+    { "name": "No Price Hotel", "property_token": "tokyo-6", "overall_rating": 4.9 }
+  ]
+}

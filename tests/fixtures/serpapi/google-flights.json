@@ -1,0 +1,13 @@
+{
+  "search_metadata": { "google_flights_url": "https://www.google.com/travel/flights?tokyo=1" },
+  "best_flights": [
+    { "flights": [{ "departure_airport": { "id": "ICN", "time": "2026-12-27 09:10" }, "arrival_airport": { "id": "NRT", "time": "2026-12-27 11:35" }, "airline": "Korean Air" }], "total_duration": 145, "price": 480000 },
+    { "flights": [{ "departure_airport": { "id": "ICN", "time": "2026-12-27 08:00" }, "arrival_airport": { "id": "HND", "time": "2026-12-27 10:20" }, "airline": "Asiana Airlines" }], "total_duration": 140, "price": 520000 }
+  ],
+  "other_flights": [
+    { "flights": [{ "departure_airport": { "id": "ICN", "time": "2026-12-27 07:00" }, "arrival_airport": { "id": "KIX", "time": "2026-12-27 08:40" }, "airline": "Peach" }, { "departure_airport": { "id": "KIX", "time": "2026-12-27 10:00" }, "arrival_airport": { "id": "NRT", "time": "2026-12-27 11:20" }, "airline": "Jetstar" }], "total_duration": 260, "price": 330000 },
+    { "flights": [{ "departure_airport": { "id": "GMP", "time": "2026-12-27 12:00" }, "arrival_airport": { "id": "HND", "time": "2026-12-27 14:10" }, "airline": "JAL" }], "total_duration": 130, "price": 600000 },
+    { "flights": [{ "departure_airport": { "id": "ICN", "time": "2026-12-27 13:00" }, "arrival_airport": { "id": "NRT", "time": "2026-12-27 15:20" }, "airline": "T'way" }], "total_duration": 140, "price": 390000 },
+    { "flights": [{ "departure_airport": { "id": "ICN", "time": "2026-12-27 06:00" }, "arrival_airport": { "id": "PVG", "time": "2026-12-27 07:20" }, "airline": "China Eastern" }, { "departure_airport": { "id": "PVG", "time": "2026-12-27 09:00" }, "arrival_airport": { "id": "HND", "time": "2026-12-27 12:00" }, "airline": "China Eastern" }], "total_duration": 360, "price": 350000 }
+  ]
+}

@@ -29,7 +29,9 @@
     {
       "step": 3,
       "name": "serpapi-providers",
-      "status": "pending"
+      "status": "completed",
+      "summary": "FlightProvider·HotelProvider·ProviderError 및 createSerpApiProviders, SerpApi fixture·테스트 추가; 숙소 가격 숫자 필드는 extracted_display_price, 상세 문서 경로는 google-hotels-property-details-api 대신 google-hotels-property-details 사용",
+      "started_at": "2026-12-05T16:08:07+0900"
     },
     {
       "step": 4,

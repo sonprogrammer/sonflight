@@ -1,0 +1,8 @@
+{
+  "featured_prices": [
+    { "source": "Official", "link": "https://hotel.example/book", "rate_per_night": { "extracted_display_price": 140000 }, "total_rate": { "extracted_display_price": 420000 } }
+  ],
+  "prices": [
+    { "source": "Booking.com", "link": "https://booking.example/book", "rate_per_night": { "extracted_display_price": 130000 }, "total_rate": { "extracted_display_price": 390000 } }
+  ]
+}
