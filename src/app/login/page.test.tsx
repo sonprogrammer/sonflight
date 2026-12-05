@@ -5,9 +5,10 @@ vi.mock("@/components/login-buttons", () => ({ default: () => <div>로그인 버
 import LoginPage from "./page";
 
 describe("LoginPage", () => {
-  it("shows the not allowed message", async () => {
+  it("explains approval after login", async () => {
     render(await LoginPage({ searchParams: Promise.resolve({ error: "not_allowed" }) }));
-    expect(screen.getByText("등록되지 않은 계정입니다. 관리자에게 이메일 등록을 요청해 주세요.")).toBeInTheDocument();
+    expect(screen.getByText(/로그인 후 관리자의 승인을 받으면/)).toBeInTheDocument();
+    expect(screen.queryByText(/등록되지 않은 계정/)).not.toBeInTheDocument();
   });
 
   it("shows the authentication failure message", async () => {

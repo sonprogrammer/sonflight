@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createSupabaseAdminClient } from "@/services/supabase/admin";
-import { isEmailAllowed } from "@/services/supabase/repo";
+import { ensureUserAccess } from "@/services/supabase/access";
 import { createSupabaseServerClient } from "@/services/supabase/server";
 
 export async function GET(request: Request) {
@@ -12,10 +12,6 @@ export async function GET(request: Request) {
   const { data, error } = await client.auth.exchangeCodeForSession(code);
   if (error || !data.user) return NextResponse.redirect(new URL("/login?error=auth_failed", url.origin));
 
-  if (!data.user.email || !await isEmailAllowed(createSupabaseAdminClient(), data.user.email)) {
-    await client.auth.signOut();
-    return NextResponse.redirect(new URL("/login?error=not_allowed", url.origin));
-  }
-
-  return NextResponse.redirect(new URL("/", url.origin));
+  const access = await ensureUserAccess(createSupabaseAdminClient(), data.user, process.env.INITIAL_ADMIN_EMAIL);
+  return NextResponse.redirect(new URL(access.approved ? "/" : "/pending", url.origin));
 }
