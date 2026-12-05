@@ -23,7 +23,7 @@ export default async function AdminUsersPage() {
           <li key={item.userId} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-neutral-300 p-4">
             <div>
               <p className="break-all text-lg font-semibold">{item.email || item.userId}</p>
-              <p className="text-base text-neutral-700">{item.role === "admin" ? "관리자" : item.approved ? "승인됨" : "승인 대기"}</p>
+              {item.role === "admin" && <p className="text-base text-neutral-700">관리자</p>}
             </div>
             {item.role !== "admin" && <ApprovalButton userId={item.userId} approved={item.approved} />}
           </li>

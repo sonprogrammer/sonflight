@@ -10,7 +10,7 @@ function fakeDb(initial?: Row) {
   if (initial) rows.set(initial.user_id, initial);
   const from = vi.fn(() => ({
     select: () => ({
-      eq: (_column: string, id: string) => ({ maybeSingle: async () => ({ data: rows.get(id) ?? null, error: null }) }),
+      eq: (column: string, value: string) => ({ maybeSingle: async () => ({ data: column === "role" ? [...rows.values()].find((row) => row.role === value) ?? null : rows.get(value) ?? null, error: null }) }),
       order: async () => ({ data: [...rows.values()], error: null }),
     }),
     insert: async (row: Row) => { rows.set(row.user_id, row); return { error: null }; },
@@ -50,6 +50,11 @@ describe("user access", () => {
   it("does not grant administrator access to an account without an email when configuration is empty", async () => {
     const db = fakeDb();
     expect(await ensureUserAccess(db.client, { ...user, email: undefined }, "")).toMatchObject({ role: "user", approved: false });
+  });
+
+  it("does not grant a second administrator when the bootstrap email changes", async () => {
+    const db = fakeDb({ user_id: "admin-1", email: "old@example.com", role: "admin", approved: true });
+    expect(await ensureUserAccess(db.client, user, "new@example.com")).toMatchObject({ role: "user", approved: false });
   });
 
   it("updates approval without changing the user's role", async () => {

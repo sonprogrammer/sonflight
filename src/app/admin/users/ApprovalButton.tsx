@@ -28,6 +28,7 @@ export default function ApprovalButton({ userId, approved }: { userId: string; a
 
   return (
     <span className="flex items-center gap-2">
+      <span className="text-base text-neutral-700">{isApproved ? "승인됨" : "승인 대기"}</span>
       <button type="button" disabled={busy} onClick={update} className="min-h-12 rounded-md bg-[#1d5fd1] px-4 text-lg font-semibold text-white disabled:opacity-60">
         {isApproved ? "승인 취소" : "승인"}
       </button>
