@@ -2,15 +2,87 @@
   "project": "tour",
   "phase": "0-mvp",
   "steps": [
-    { "step": 0, "name": "project-setup", "status": "pending" },
-    { "step": 1, "name": "trip-query", "status": "pending" },
-    { "step": 2, "name": "combine-format", "status": "pending" },
-    { "step": 3, "name": "serpapi-providers", "status": "pending" },
-    { "step": 4, "name": "llm-extract", "status": "pending" },
-    { "step": 5, "name": "supabase-data", "status": "pending" },
-    { "step": 6, "name": "auth-flow", "status": "pending" },
-    { "step": 7, "name": "chat-api", "status": "pending" },
-    { "step": 8, "name": "chat-ui", "status": "pending" },
-    { "step": 9, "name": "share-page", "status": "pending" }
-  ]
+    {
+      "step": 0,
+      "name": "project-setup",
+      "status": "completed",
+      "summary": "Next.js 16 App Router·Tailwind 골격, Vitest 환경, 한국어 기본 레이아웃, 홈 스모크 테스트와 .env.example 생성",
+      "started_at": "2026-12-05T15:59:01+0900",
+      "completed_at": "2026-12-05T16:02:24+0900"
+    },
+    {
+      "step": 1,
+      "name": "trip-query",
+      "status": "completed",
+      "summary": "src/types/trip.ts의 TripQuery·TripQueryPatch 스키마와 src/lib/trip-query.ts의 mergeTripQuery·resolveDates·validateDates·getMissingFields·isSearchReady, src/lib/questions.ts의 buildQuestion 및 테스트 추가",
+      "started_at": "2026-12-05T16:02:24+0900",
+      "completed_at": "2026-12-05T16:05:26+0900"
+    },
+    {
+      "step": 2,
+      "name": "combine-format",
+      "status": "completed",
+      "summary": "src/types/offers.ts의 FlightOffer·HotelOffer·Combo 등 타입, src/lib/budget.ts의 getFlightHotelLimitKrw, src/lib/combine.ts의 buildCombos, src/lib/format.ts의 표시 포맷터와 테스트 추가",
+      "started_at": "2026-12-05T16:05:26+0900",
+      "completed_at": "2026-12-05T16:08:07+0900"
+    },
+    {
+      "step": 3,
+      "name": "serpapi-providers",
+      "status": "completed",
+      "summary": "FlightProvider·HotelProvider·ProviderError 및 createSerpApiProviders, SerpApi fixture·테스트 추가; 숙소 가격 숫자 필드는 extracted_display_price, 상세 문서 경로는 google-hotels-property-details-api 대신 google-hotels-property-details 사용",
+      "started_at": "2026-12-05T16:08:07+0900",
+      "completed_at": "2026-12-05T16:13:18+0900"
+    },
+    {
+      "step": 4,
+      "name": "llm-extract",
+      "status": "completed",
+      "summary": "createLlmClient·extractTripPatch·ExtractError 구현과 LLM 응답 fixture·TDD 테스트 추가",
+      "started_at": "2026-12-05T16:13:18+0900",
+      "completed_at": "2026-12-05T16:16:18+0900"
+    },
+    {
+      "step": 5,
+      "name": "supabase-data",
+      "status": "completed",
+      "summary": "5개 테이블·RLS·increment_usage 마이그레이션과 createSupabaseServerClient·createSupabaseBrowserClient·createSupabaseAdminClient·저장소 함수·buildCacheKey 및 테스트 추가",
+      "started_at": "2026-12-05T16:16:19+0900",
+      "completed_at": "2026-12-05T16:19:33+0900"
+    },
+    {
+      "step": 6,
+      "name": "auth-flow",
+      "status": "completed",
+      "summary": "구글·카카오 OAuth 로그인, 허용 이메일 콜백 검사, 세션 미들웨어 보호, 로그아웃, 설정 안내 및 테스트 추가",
+      "started_at": "2026-12-05T16:19:33+0900",
+      "completed_at": "2026-12-05T16:23:23+0900"
+    },
+    {
+      "step": 7,
+      "name": "chat-api",
+      "status": "completed",
+      "summary": "ChatResponse와 대화 턴 서비스, POST /api/chat·GET /api/hotels/[token] 라우트 및 TDD 테스트 추가",
+      "started_at": "2026-12-05T16:23:23+0900",
+      "completed_at": "2026-12-05T16:29:10+0900"
+    },
+    {
+      "step": 8,
+      "name": "chat-ui",
+      "status": "completed",
+      "summary": "src/components/results/ResultsView.tsx·ResultLists.tsx·HotelPrices.tsx와 src/components/chat/ChatPanel.tsx의 검색 결과·대화 UI 및 컴포넌트 테스트 추가",
+      "started_at": "2026-12-05T16:29:11+0900",
+      "completed_at": "2026-12-05T16:34:18+0900"
+    },
+    {
+      "step": 9,
+      "name": "share-page",
+      "status": "completed",
+      "summary": "저장된 스냅샷을 보여주는 공개 공유 페이지·OpenGraph 메타데이터·Web Share/링크 복사 버튼과 TDD 테스트 추가",
+      "started_at": "2026-12-05T16:34:19+0900",
+      "completed_at": "2026-12-05T16:37:50+0900"
+    }
+  ],
+  "created_at": "2026-12-05T15:59:01+0900",
+  "completed_at": "2026-12-05T16:37:50+0900"
 }

@@ -1,0 +1,5 @@
+{
+  "destination": { "name": "도쿄", "airportCodes": ["NRT", "HND"] },
+  "adults": 2,
+  "budget": { "amountKrw": 2000000 }
+}
