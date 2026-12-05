@@ -3,8 +3,8 @@ import { z } from "zod";
 import { handleChatTurn } from "@/services/chat";
 import { createLlmClient } from "@/services/llm/client";
 import { createSerpApiProviders } from "@/services/providers/serpapi";
+import { getUserAccess } from "@/services/supabase/access";
 import { createSupabaseAdminClient } from "@/services/supabase/admin";
-import { isEmailAllowed } from "@/services/supabase/repo";
 import { createSupabaseServerClient } from "@/services/supabase/server";
 
 export const maxDuration = 30;
@@ -27,8 +27,9 @@ export async function POST(request: Request) {
     const { data: { user }, error } = await db.auth.getUser();
     if (error || !user) return NextResponse.json({ type: "error", text: "로그인이 필요해요." }, { status: 401 });
     const admin = createSupabaseAdminClient();
-    if (!user.email || !await isEmailAllowed(admin, user.email)) {
-      return NextResponse.json({ type: "error", text: "이용할 수 없는 계정이에요." }, { status: 403 });
+    const access = await getUserAccess(admin, user.id);
+    if (!access?.approved) {
+      return NextResponse.json({ type: "error", text: "관리자 승인 후 이용할 수 있어요." }, { status: 403 });
     }
     const providers = createSerpApiProviders({ apiKey: process.env.SERPAPI_API_KEY ?? "" });
     const response = await handleChatTurn({

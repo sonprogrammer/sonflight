@@ -6,7 +6,7 @@ import LoginPage from "./page";
 
 describe("LoginPage", () => {
   it("explains approval after login", async () => {
-    render(await LoginPage({ searchParams: Promise.resolve({ error: "not_allowed" }) }));
+    render(await LoginPage({ searchParams: Promise.resolve({}) }));
     expect(screen.getByText(/로그인 후 관리자의 승인을 받으면/)).toBeInTheDocument();
     expect(screen.queryByText(/등록되지 않은 계정/)).not.toBeInTheDocument();
   });

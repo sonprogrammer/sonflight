@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
-import { createSearch, getCache, isEmailAllowed, tryConsumeUsage } from "./repo";
+import { createSearch, getCache, tryConsumeUsage } from "./repo";
 
 function fakeClient(result: { data: unknown; error: null }) {
   const chain = {
@@ -20,12 +20,6 @@ describe("Supabase repo", () => {
     expect(await getCache(db.client, "key", new Date("2026-12-05T00:00:00.000Z"))).toBeNull();
     expect(db.from).toHaveBeenCalledWith("search_cache");
     expect(db.chain.eq).toHaveBeenCalledWith("key", "key");
-  });
-
-  it("normalizes an email before lookup", async () => {
-    const db = fakeClient({ data: { email: "test@example.com" }, error: null });
-    expect(await isEmailAllowed(db.client, "  Test@Example.COM  ")).toBe(true);
-    expect(db.chain.eq).toHaveBeenCalledWith("email", "test@example.com");
   });
 
   it("calls the atomic usage function with all limit inputs", async () => {

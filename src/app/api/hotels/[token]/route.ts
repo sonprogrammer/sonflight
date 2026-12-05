@@ -4,8 +4,9 @@ import type { HotelPriceSource } from "@/types/offers";
 import { buildCacheKey } from "@/lib/cache-key";
 import { createSerpApiProviders } from "@/services/providers/serpapi";
 import { ProviderError } from "@/services/providers/types";
+import { getUserAccess } from "@/services/supabase/access";
 import { createSupabaseAdminClient } from "@/services/supabase/admin";
-import { getCache, isEmailAllowed, setCache, tryConsumeUsage } from "@/services/supabase/repo";
+import { getCache, setCache, tryConsumeUsage } from "@/services/supabase/repo";
 import { createSupabaseServerClient } from "@/services/supabase/server";
 
 export const maxDuration = 30;
@@ -31,8 +32,9 @@ export async function GET(request: Request, context: { params: Promise<{ token: 
     const { data: { user }, error } = await db.auth.getUser();
     if (error || !user) return NextResponse.json({ type: "error", text: "로그인이 필요해요." }, { status: 401 });
     const admin = createSupabaseAdminClient();
-    if (!user.email || !await isEmailAllowed(admin, user.email)) {
-      return NextResponse.json({ type: "error", text: "이용할 수 없는 계정이에요." }, { status: 403 });
+    const access = await getUserAccess(admin, user.id);
+    if (!access?.approved) {
+      return NextResponse.json({ type: "error", text: "관리자 승인 후 이용할 수 있어요." }, { status: 403 });
     }
     const now = new Date();
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);

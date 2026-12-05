@@ -7,12 +7,6 @@ function check(error: { message: string } | null) {
   if (error) throw new Error(error.message);
 }
 
-export async function isEmailAllowed(admin: SupabaseClient, email: string): Promise<boolean> {
-  const { data, error } = await admin.from("allowed_emails").select("email").eq("email", email.trim().toLowerCase()).maybeSingle();
-  check(error);
-  return data !== null;
-}
-
 export async function tryConsumeUsage(admin: SupabaseClient, userId: string, date: string, limit: number): Promise<boolean> {
   const { data, error } = await admin.rpc("increment_usage", { p_user_id: userId, p_date: date, p_limit: limit });
   check(error);

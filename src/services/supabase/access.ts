@@ -29,7 +29,7 @@ export async function ensureUserAccess(admin: SupabaseClient, user: Pick<User, "
     return { ...existing, email };
   }
 
-  const firstAdmin = Boolean(user.email_confirmed_at && initialAdminEmail?.trim().toLowerCase() === email);
+  const firstAdmin = Boolean(email && user.email_confirmed_at && initialAdminEmail?.trim().toLowerCase() === email);
   const row: AccessRow = { user_id: user.id, email, role: firstAdmin ? "admin" : "user", approved: firstAdmin };
   const { error } = await admin.from("user_access").insert(row);
   check(error);

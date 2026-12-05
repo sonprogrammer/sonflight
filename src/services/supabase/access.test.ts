@@ -8,7 +8,7 @@ type Row = { user_id: string; email: string; role: "admin" | "user"; approved: b
 function fakeDb(initial?: Row) {
   const rows = new Map<string, Row>();
   if (initial) rows.set(initial.user_id, initial);
-  const from = vi.fn((_table: string) => ({
+  const from = vi.fn(() => ({
     select: () => ({
       eq: (_column: string, id: string) => ({ maybeSingle: async () => ({ data: rows.get(id) ?? null, error: null }) }),
       order: async () => ({ data: [...rows.values()], error: null }),
@@ -45,6 +45,11 @@ describe("user access", () => {
   it("does not grant administrator access when the matching email is unconfirmed", async () => {
     const db = fakeDb();
     expect(await ensureUserAccess(db.client, { ...user, email_confirmed_at: undefined }, "new@example.com")).toMatchObject({ role: "user", approved: false });
+  });
+
+  it("does not grant administrator access to an account without an email when configuration is empty", async () => {
+    const db = fakeDb();
+    expect(await ensureUserAccess(db.client, { ...user, email: undefined }, "")).toMatchObject({ role: "user", approved: false });
   });
 
   it("updates approval without changing the user's role", async () => {

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { getUserAccess, listUserAccess } from "@/services/supabase/access";
 import { createSupabaseAdminClient } from "@/services/supabase/admin";
 import { createSupabaseServerClient } from "@/services/supabase/server";
@@ -16,7 +17,7 @@ export default async function AdminUsersPage() {
   return (
     <main className="mx-auto max-w-3xl space-y-8 px-4 py-8">
       <h1 className="text-3xl font-bold text-neutral-900">사용자 관리</h1>
-      <a href="/" className="text-lg text-[#1d5fd1] underline">여행 검색으로 돌아가기</a>
+      <Link href="/" className="text-lg text-[#1d5fd1] underline">여행 검색으로 돌아가기</Link>
       <ul className="space-y-4">
         {users.map((item) => (
           <li key={item.userId} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-neutral-300 p-4">

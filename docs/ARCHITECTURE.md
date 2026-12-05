@@ -6,7 +6,9 @@ src/
 ├── app/
 │   ├── page.tsx                 # 메인: 대화 입력 + 결과
 │   ├── login/page.tsx           # 로그인
-│   ├── auth/callback/route.ts   # Supabase OAuth 콜백 + 허용 이메일 검사
+│   ├── auth/callback/route.ts   # Supabase OAuth 콜백 + 승인 상태 등록
+│   ├── pending/page.tsx         # 승인 대기
+│   ├── admin/users/page.tsx     # 관리자 승인 화면
 │   ├── s/[id]/page.tsx          # 공유 결과 (읽기 전용, 비로그인 허용)
 │   └── api/
 │       ├── chat/route.ts        # 대화 1턴: 조건 추출 → 되묻기 or 검색
@@ -32,7 +34,7 @@ tests/fixtures/                  # SerpApi·LLM 응답 샘플 JSON
 ```
 사용자 입력
  → POST /api/chat { conversationId?, message }
- → 로그인·허용 사용자 확인, 일일 사용량 확인
+ → 로그인·승인 사용자 확인, 일일 사용량 확인
  → LLM: 이전 TripQuery + 새 메시지 → 갱신된 TripQuery(JSON, zod 검증)
  → 필수 정보 부족?  ─ 예 → { type: "question", text } 반환
                    └ 아니오 ↓
@@ -46,13 +48,13 @@ tests/fixtures/                  # SerpApi·LLM 응답 샘플 JSON
 ## 데이터 모델 (Supabase Postgres)
 | 테이블 | 용도 | 주요 컬럼 |
 |---|---|---|
-| allowed_emails | 로그인 허용 목록 | email (PK) |
+| user_access | 관리자 역할·사용 승인 | user_id (PK), email, role, approved |
 | conversations | 대화 상태 | id, user_id, query (jsonb), messages (jsonb), updated_at |
 | searches | 검색 결과 스냅샷(공유용) | id (추측 불가한 랜덤), user_id, query, results (jsonb), created_at |
 | search_cache | API 응답 캐시 | key (PK), payload (jsonb), expires_at |
 | usage_daily | 사용자별 일일 검색 횟수 | user_id, date, count (PK: user_id+date) |
 
-- RLS 사용: 사용자는 자기 conversations/searches만 읽기·쓰기. 공유 페이지는 서버에서 service role로 id 단건 조회.
+- RLS 사용: 사용자는 자기 user_access를 읽고 자기 conversations/searches만 읽기·쓰기. 승인 상태 변경은 관리자 역할을 서버에서 검증한 뒤 service role로 처리한다. 공유 페이지는 서버에서 service role로 id 단건 조회.
 
 ## 상태 관리
 - 서버 상태: DB(conversations)에 대화 상태와 현재 TripQuery 저장. 새로고침해도 이어짐.
@@ -63,6 +65,7 @@ tests/fixtures/                  # SerpApi·LLM 응답 샘플 JSON
 NEXT_PUBLIC_SUPABASE_URL
 NEXT_PUBLIC_SUPABASE_ANON_KEY
 SUPABASE_SERVICE_ROLE_KEY     # 서버 전용
+INITIAL_ADMIN_EMAIL           # 서버 전용, 최초 관리자 이메일
 SERPAPI_API_KEY               # 서버 전용
 LLM_BASE_URL                  # 예: https://api.groq.com/openai/v1
 LLM_API_KEY                   # 서버 전용

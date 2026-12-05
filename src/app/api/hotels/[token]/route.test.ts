@@ -3,12 +3,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 vi.mock("@/services/supabase/server", () => ({ createSupabaseServerClient: vi.fn() }));
 vi.mock("@/services/supabase/admin", () => ({ createSupabaseAdminClient: vi.fn() }));
-vi.mock("@/services/supabase/repo", () => ({ isEmailAllowed: vi.fn(), tryConsumeUsage: vi.fn(), getCache: vi.fn(), setCache: vi.fn() }));
+vi.mock("@/services/supabase/repo", () => ({ tryConsumeUsage: vi.fn(), getCache: vi.fn(), setCache: vi.fn() }));
+vi.mock("@/services/supabase/access", () => ({ getUserAccess: vi.fn() }));
 vi.mock("@/services/providers/serpapi", () => ({ createSerpApiProviders: vi.fn() }));
 
 import { createSupabaseServerClient } from "@/services/supabase/server";
 import { createSupabaseAdminClient } from "@/services/supabase/admin";
-import { isEmailAllowed, tryConsumeUsage, getCache, setCache } from "@/services/supabase/repo";
+import { tryConsumeUsage, getCache, setCache } from "@/services/supabase/repo";
+import { getUserAccess } from "@/services/supabase/access";
 import { createSerpApiProviders } from "@/services/providers/serpapi";
 import { GET } from "./route";
 
@@ -23,7 +25,7 @@ describe("GET /api/hotels/[token]", () => {
     vi.mocked(createSupabaseServerClient).mockResolvedValue({ auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: "u", email: "family@example.com" } }, error: null }) } } as never);
     vi.mocked(createSupabaseAdminClient).mockReturnValue({} as never);
     vi.mocked(createSerpApiProviders).mockReturnValue({ flights: { searchFlights: vi.fn() }, hotels: { searchHotels: vi.fn(), getHotelPrices } });
-    vi.mocked(isEmailAllowed).mockResolvedValue(true);
+    vi.mocked(getUserAccess).mockResolvedValue({ userId: "u", email: "family@example.com", role: "user", approved: true });
     vi.mocked(tryConsumeUsage).mockResolvedValue(true);
     vi.mocked(getCache).mockResolvedValue(null);
     vi.mocked(setCache).mockResolvedValue();
@@ -41,6 +43,14 @@ describe("GET /api/hotels/[token]", () => {
     const response = await GET(new Request(url), context);
     expect(response.status).toBe(429);
     expect(getCache).not.toHaveBeenCalled();
+    expect(getHotelPrices).not.toHaveBeenCalled();
+  });
+
+  it("rejects a revoked user before usage and provider access", async () => {
+    vi.mocked(getUserAccess).mockResolvedValue({ userId: "u", email: "family@example.com", role: "user", approved: false });
+    const response = await GET(new Request(url), context);
+    expect(response.status).toBe(403);
+    expect(tryConsumeUsage).not.toHaveBeenCalled();
     expect(getHotelPrices).not.toHaveBeenCalled();
   });
 
