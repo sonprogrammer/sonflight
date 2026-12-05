@@ -11,9 +11,9 @@ export default function LoginButtons() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <button type="button" onClick={() => signIn("google")} className="min-h-12 w-full rounded-md bg-[#1d5fd1] px-5 text-lg font-semibold text-white hover:bg-[#174ea8]">구글로 로그인</button>
-      <button type="button" onClick={() => signIn("kakao")} className="min-h-12 w-full rounded-md bg-[#1d5fd1] px-5 text-lg font-semibold text-white hover:bg-[#174ea8]">카카오로 로그인</button>
+    <div className="flex flex-col gap-3">
+      <button type="button" onClick={() => signIn("google")} className="min-h-14 w-full rounded-full bg-white px-5 text-lg font-semibold text-ink hover:bg-paper">구글로 로그인</button>
+      <button type="button" onClick={() => signIn("kakao")} className="min-h-14 w-full rounded-full bg-[#FEE500] px-5 text-lg font-semibold text-[#191919] hover:bg-[#F2D900]">카카오로 로그인</button>
     </div>
   );
 }

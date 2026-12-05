@@ -1,29 +1,64 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ChatPanel } from "./ChatPanel";
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
+function send(text: string) {
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: text } });
+  fireEvent.click(screen.getByRole("button", { name: /^(찾아보기|보내기)$/ }));
+}
+
+const results = (destination: string) => ({ type: "results", conversationId: "c1", shareId: "s1", query: { destination: { name: destination, airportCodes: ["NRT"] } }, results: { flights: [], hotels: [], combos: [], searchedAt: "2026-12-05T05:30:00Z" } });
+
 describe("ChatPanel", () => {
+  it("대화 전에는 첫 화면을 보여주고 예시를 누르면 입력창에 채운다", () => {
+    render(<ChatPanel />);
+    expect(screen.getByRole("heading", { level: 1, name: /떠나세요/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "찾아보기" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "3월에 오사카, 혼자, 80만원" }));
+    expect(screen.getByRole("textbox", { name: "여행 조건 입력" })).toHaveValue("3월에 오사카, 혼자, 80만원");
+  });
+
+  it("관리자에게만 사용자 관리 링크를 보여주고 로그아웃은 POST로 보낸다", () => {
+    const { rerender } = render(<ChatPanel />);
+    expect(screen.queryByRole("link", { name: "사용자 관리" })).not.toBeInTheDocument();
+    rerender(<ChatPanel isAdmin />);
+    expect(screen.getByRole("link", { name: "사용자 관리" })).toHaveAttribute("href", "/admin/users");
+    const form = screen.getByRole("button", { name: "로그아웃" }).closest("form");
+    expect(form).toHaveAttribute("action", "/auth/signout");
+    expect(form).toHaveAttribute("method", "post");
+  });
+
   it("질문 응답을 말풍선으로 표시하고 대화 ID를 다음 요청에 보낸다", async () => {
     const fetchMock = vi.fn().mockResolvedValueOnce({ json: async () => ({ type: "question", conversationId: "c1", text: "언제 출발하시나요?", query: {} }) })
       .mockResolvedValueOnce({ json: async () => ({ type: "error", conversationId: "c1", text: "다시 시도해 주세요." }) });
     vi.stubGlobal("fetch", fetchMock);
     render(<ChatPanel />);
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "도쿄 가요" } });
-    fireEvent.click(screen.getByRole("button", { name: "보내기" }));
+    send("도쿄 가요");
     expect(await screen.findByText("언제 출발하시나요?")).toBeInTheDocument();
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "내일이요" } });
-    fireEvent.click(screen.getByRole("button", { name: "보내기" }));
+    send("내일이요");
     await screen.findByText("다시 시도해 주세요.");
     expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ conversationId: "c1", message: "내일이요" });
   });
 
-  it("결과 응답을 표시한다", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ json: async () => ({ type: "results", conversationId: "c1", shareId: "s1", query: { destination: { name: "도쿄", airportCodes: ["NRT"] } }, results: { flights: [], hotels: [], combos: [], searchedAt: "2026-12-05T05:30:00Z" } }) }));
+  it("알아들은 조건을 조건 띠와 도장으로 보여준다", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ json: async () => ({ type: "question", conversationId: "c1", text: "언제 출발하시나요?", query: { destination: { name: "도쿄", airportCodes: ["NRT"] }, adults: 2 } }) }));
     render(<ChatPanel />);
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "여행 검색" } });
-    fireEvent.click(screen.getByRole("button", { name: "보내기" }));
+    send("엄마랑 도쿄 가요");
+    await screen.findByText("언제 출발하시나요?");
+    const strip = screen.getByRole("region", { name: "지금까지 들은 조건" });
+    expect(within(strip).getByText("도쿄")).toBeInTheDocument();
+    expect(within(strip).getByText("2명")).toBeInTheDocument();
+    expect(within(strip).getAllByText("아직 몰라요")).toHaveLength(2);
+    const stamps = screen.getByRole("list", { name: "새로 알아들은 조건" });
+    expect(within(stamps).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["도쿄", "2명"]);
+  });
+
+  it("결과 응답을 표시한다", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ json: async () => results("도쿄") }));
+    render(<ChatPanel />);
+    send("여행 검색");
     expect(await screen.findByText("검색 결과를 찾았어요.")).toBeInTheDocument();
     expect(screen.getByText("조건에 맞는 항공권이 없어요.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "가족에게 공유하기" })).toBeInTheDocument();
@@ -32,8 +67,7 @@ describe("ChatPanel", () => {
   it("전송 중에는 버튼을 막고 대기 안내를 보여준다", async () => {
     vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
     render(<ChatPanel />);
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "도쿄" } });
-    fireEvent.click(screen.getByRole("button", { name: "보내기" }));
+    send("도쿄");
     await waitFor(() => expect(screen.getByRole("button", { name: "보내기" })).toBeDisabled());
     expect(screen.getByText("검색 중이에요. 10초 정도 걸릴 수 있어요.")).toBeInTheDocument();
   });
@@ -48,15 +82,13 @@ describe("ChatPanel", () => {
   });
 
   it("후속 검색의 결과로 이전 결과를 교체한다", async () => {
-    const response = (destination: string) => ({ type: "results", conversationId: "c1", shareId: "s1", query: { destination: { name: destination, airportCodes: ["NRT"] } }, results: { flights: [], hotels: [], combos: [], searchedAt: "2026-12-05T05:30:00Z" } });
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce({ json: async () => response("도쿄") }).mockResolvedValueOnce({ json: async () => response("오사카") }));
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce({ json: async () => results("도쿄") }).mockResolvedValueOnce({ json: async () => results("오사카") }));
     render(<ChatPanel />);
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "도쿄" } });
-    fireEvent.click(screen.getByRole("button", { name: "보내기" }));
-    expect(await screen.findByText("도쿄")).toBeInTheDocument();
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "오사카" } });
-    fireEvent.click(screen.getByRole("button", { name: "보내기" }));
-    expect(await screen.findByText("오사카")).toBeInTheDocument();
-    expect(screen.getAllByText("도쿄")).toHaveLength(1);
+    send("도쿄");
+    expect(await screen.findByRole("region", { name: "검색 조건" })).toHaveTextContent("도쿄");
+    send("오사카");
+    await waitFor(() => expect(screen.getByRole("region", { name: "검색 조건" })).toHaveTextContent("오사카"));
+    expect(screen.getAllByRole("region", { name: "검색 조건" })).toHaveLength(1);
+    expect(screen.getByRole("region", { name: "검색 조건" })).not.toHaveTextContent("도쿄");
   });
 });

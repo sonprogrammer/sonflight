@@ -5,7 +5,7 @@ import type { HotelPriceSource } from "@/types/offers";
 import type { TripQuery } from "@/types/trip";
 import { formatKrw } from "@/lib/format";
 
-export function HotelPrices({ token, query }: { token: string; query: TripQuery }) {
+export function HotelPrices({ token, query, actions }: { token: string; query: TripQuery; actions?: React.ReactNode }) {
   const [prices, setPrices] = useState<HotelPriceSource[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
@@ -28,10 +28,15 @@ export function HotelPrices({ token, query }: { token: string; query: TripQuery 
     finally { setLoading(false); }
   }
 
-  return <div className="space-y-2">
-    <button type="button" onClick={toggle} className="min-h-12 text-lg text-[#1d5fd1] underline-offset-4 hover:underline">예약 사이트별 가격 비교</button>
-    {open && loading && <p className="text-lg text-neutral-800">가격 확인 중...</p>}
-    {open && error && <p className="text-lg text-[#b91c1c]">가격을 확인하지 못했어요. 다시 시도해 주세요.</p>}
-    {open && prices && (prices.length === 0 ? <p className="text-lg text-neutral-800">예약 사이트별 가격이 없어요.</p> : <ul className="space-y-2">{prices.map((price) => <li key={`${price.source}-${price.url}`} className="text-lg text-neutral-800">{price.source} · {formatKrw(price.totalPriceKrw ?? price.pricePerNightKrw ?? 0)} <a href={price.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center text-[#1d5fd1] underline-offset-4 hover:underline">사이트 보기</a></li>)}</ul>)}
-  </div>;
+  return <>
+    <div className="ml-auto flex flex-col items-end">
+      {actions}
+      <button type="button" onClick={toggle} aria-expanded={open} className="min-h-12 text-lg font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">예약 사이트별 가격 비교</button>
+    </div>
+    <div className="w-full space-y-2 empty:hidden">
+      {open && loading && <p className="text-lg text-body">가격 확인 중...</p>}
+      {open && error && <p className="text-lg text-bad">가격을 확인하지 못했어요. 다시 시도해 주세요.</p>}
+      {open && prices && (prices.length === 0 ? <p className="text-lg text-body">예약 사이트별 가격이 없어요.</p> : <ul className="divide-y divide-line border-t border-line">{prices.map((price) => <li key={`${price.source}-${price.url}`} className="flex flex-wrap items-center justify-between gap-x-3 text-lg">{price.source} · {formatKrw(price.totalPriceKrw ?? price.pricePerNightKrw ?? 0)} <a href={price.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">사이트 보기</a></li>)}</ul>)}
+    </div>
+  </>;
 }

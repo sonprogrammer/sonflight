@@ -21,7 +21,7 @@ export function ShareButton({ shareId }: { shareId: string }) {
   }
 
   return <div className="space-y-2">
-    <button type="button" onClick={() => { void share(); }} className="min-h-12 rounded-md bg-[#1d5fd1] px-5 text-lg font-semibold text-white hover:bg-[#174ea8]">가족에게 공유하기</button>
-    {copied && <p role="status" className="text-lg text-neutral-800">링크를 복사했어요</p>}
+    <button type="button" onClick={() => { void share(); }} className="min-h-14 w-full rounded-full bg-accent px-5 text-lg font-semibold text-white hover:bg-ask">가족에게 공유하기</button>
+    {copied && <p role="status" className="text-center text-lg font-medium text-ok">링크를 복사했어요</p>}
   </div>;
 }

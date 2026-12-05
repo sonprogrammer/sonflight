@@ -28,3 +28,9 @@ export function formatDuration(minutes: number): string {
 export function formatStops(stops: number): string {
   return stops === 0 ? "직항" : `경유 ${stops}회`;
 }
+
+export function formatDateRangeShort(startIsoDate: string, endIsoDate: string): string {
+  const [, startMonth, startDay] = startIsoDate.split("-").map(Number);
+  const [, endMonth, endDay] = endIsoDate.split("-").map(Number);
+  return `${startMonth}월 ${startDay}일~${startMonth === endMonth ? "" : `${endMonth}월 `}${endDay}일`;
+}

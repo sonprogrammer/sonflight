@@ -11,11 +11,5 @@ export default async function Home() {
   const access = await getUserAccess(createSupabaseAdminClient(), user.id);
   if (!access?.approved) redirect("/pending");
 
-  return (
-    <main className="mx-auto max-w-3xl space-y-8 px-4 py-8">
-      <h1 className="text-3xl font-bold text-neutral-900">여행 검색</h1>
-      {access.role === "admin" && <a href="/admin/users" className="text-lg text-[#1d5fd1] underline">사용자 관리</a>}
-      <ChatPanel />
-    </main>
-  );
+  return <ChatPanel isAdmin={access.role === "admin"} />;
 }

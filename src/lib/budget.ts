@@ -14,3 +14,9 @@ export function getFlightHotelLimitKrw(q: TripQuery): number | null {
     case "trip_total": return Math.max(0, amountKrw - LOCAL_COST_PER_PERSON_PER_DAY_KRW * adults * ((q.nights ?? 0) + 1));
   }
 }
+
+export function getBudgetUsage(q: TripQuery, totalKrw: number): { limitKrw: number; remainingKrw: number; usedRatio: number } | null {
+  const limitKrw = getFlightHotelLimitKrw(q);
+  if (limitKrw === null) return null;
+  return { limitKrw, remainingKrw: limitKrw - totalKrw, usedRatio: limitKrw === 0 ? 1 : Math.min(1, totalKrw / limitKrw) };
+}

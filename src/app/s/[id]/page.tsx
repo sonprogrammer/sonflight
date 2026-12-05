@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AppHeader } from "@/components/layout/AppHeader";
 import { ResultsView } from "@/components/results/ResultsView";
 import { formatKrw } from "@/lib/format";
 import { createSupabaseAdminClient } from "@/services/supabase/admin";
@@ -35,10 +36,13 @@ export default async function SharePage({ params }: Props) {
   const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value;
   const searchedAt = `${part("month")}월 ${part("day")}일 ${part("hour")}:${part("minute")}`;
 
-  return <main className="mx-auto max-w-3xl space-y-8 px-4 py-8">
-    <h1 className="text-3xl font-bold text-neutral-900">여행 검색 결과</h1>
-    <p className="text-lg leading-relaxed text-neutral-800">{searchedAt} 기준 가격이에요. 실제 가격은 예약 사이트에서 확인해 주세요.</p>
-    <ResultsView query={search.query} results={search.results} hotelPricesEnabled={false} />
-    <Link href="/" className="inline-flex min-h-12 items-center text-lg text-[#1d5fd1] underline-offset-4 hover:underline">나도 검색해 보기</Link>
-  </main>;
+  return <>
+    <AppHeader variant="bar" />
+    <main className="mx-auto max-w-3xl space-y-8 px-4 py-8">
+      <h1 className="text-3xl font-semibold tracking-[-0.03em]">여행 검색 결과</h1>
+      <p className="text-lg leading-relaxed text-body">{searchedAt} 기준 가격이에요. 실제 가격은 예약 사이트에서 확인해 주세요.</p>
+      <ResultsView query={search.query} results={search.results} hotelPricesEnabled={false} />
+      <Link href="/" className="flex min-h-14 items-center justify-center rounded-full bg-accent px-5 text-lg font-semibold text-white hover:bg-ask">나도 검색해 보기</Link>
+    </main>
+  </>;
 }

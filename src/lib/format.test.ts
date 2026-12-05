@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDateKo, formatDuration, formatKrw, formatManwon, formatStops, formatTime } from "./format";
+import { formatDateKo, formatDateRangeShort, formatDuration, formatKrw, formatManwon, formatStops, formatTime } from "./format";
 
 describe("display formatters", () => {
   it("formats won with grouping and zero", () => {
@@ -34,5 +34,10 @@ describe("display formatters", () => {
     expect(formatStops(0)).toBe("직항");
     expect(formatStops(1)).toBe("경유 1회");
     expect(formatStops(2)).toBe("경유 2회");
+  });
+
+  it("formats a short date range, repeating the month only when it changes", () => {
+    expect(formatDateRangeShort("2026-12-27", "2026-12-30")).toBe("12월 27일~30일");
+    expect(formatDateRangeShort("2026-12-30", "2027-01-02")).toBe("12월 30일~1월 2일");
   });
 });

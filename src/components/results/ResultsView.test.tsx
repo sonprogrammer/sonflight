@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { TripQuery } from "@/types/trip";
 import type { SearchResults } from "@/types/store";
@@ -34,7 +34,31 @@ describe("ResultsView", () => {
     expect(screen.getByText("1,150,000원")).toBeInTheDocument();
     expect(screen.getByText("(1인 575,000원)")).toBeInTheDocument();
     expect(screen.getByText("예산 안")).toBeInTheDocument();
+    expect(screen.getByText("850,000원 남아요")).toBeInTheDocument();
     expect(screen.getAllByText(/09:10 인천 → 11:35 나리타 · 직항 · 2시간 25분/)).toHaveLength(2);
+  });
+
+  it("검색 조건을 영역으로 묶고 추천·항공·숙소를 탭으로 나눈다", () => {
+    render(<ResultsView query={query} results={results} hotelPricesEnabled={false} />);
+    expect(within(screen.getByRole("region", { name: "검색 조건" })).getByText("인천 → 도쿄")).toBeInTheDocument();
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["추천 조합", "항공권 1", "숙소 1"]);
+    expect(screen.getByRole("tab", { name: "추천 조합" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tabpanel", { name: "추천 조합" })).toBeVisible();
+    fireEvent.click(screen.getByRole("tab", { name: "숙소 1" }));
+    expect(screen.getByRole("tab", { name: "숙소 1" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tabpanel", { name: "숙소 1" })).toHaveTextContent("도쿄 호텔");
+    expect(screen.queryByRole("tabpanel", { name: "추천 조합" })).not.toBeInTheDocument();
+  });
+
+  it("추천 조합이 없으면 항공권 탭부터 보여준다", () => {
+    render(<ResultsView query={query} results={{ ...results, combos: [] }} hotelPricesEnabled={false} />);
+    expect(screen.queryByRole("tab", { name: "추천 조합" })).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "항공권 1" })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("예산을 넘은 조합은 넘은 금액을 보여준다", () => {
+    render(<ResultsView query={query} results={{ ...results, combos: [{ ...results.combos[0], totalKrw: 2100000, withinBudget: false }] }} hotelPricesEnabled={false} />);
+    expect(screen.getByText("100,000원 넘어요")).toBeInTheDocument();
   });
 
   it("예산 초과 조합과 여행 전체 예산의 경비 안내를 보여준다", () => {
@@ -49,8 +73,11 @@ describe("ResultsView", () => {
     render(<ResultsView query={query} results={{ ...results, flights: Array.from({ length: 6 }, (_, i) => ({ ...flight, id: `f${i}`, airlines: [`항공사${i}`] })), hotels: Array.from({ length: 6 }, (_, i) => ({ ...hotel, id: `h${i}`, name: `호텔${i}` })) }} hotelPricesEnabled={false} />);
     expect(screen.queryByText("항공사5")).not.toBeInTheDocument();
     expect(screen.queryByText("호텔5")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "항공권 6" }));
     fireEvent.click(screen.getByRole("button", { name: "항공권 더 보기" }));
+    fireEvent.click(screen.getByRole("tab", { name: "숙소 6" }));
     fireEvent.click(screen.getByRole("button", { name: "숙소 더 보기" }));
+    fireEvent.click(screen.getByRole("tab", { name: "항공권 6" }));
     expect(screen.getByText("항공사5")).toBeInTheDocument();
     expect(screen.getByText("호텔5")).toBeInTheDocument();
   });
@@ -67,6 +94,7 @@ describe("ResultsView", () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => [{ source: "예약 사이트", totalPriceKrw: 290000, url: "https://example.com/book" }] });
     vi.stubGlobal("fetch", fetchMock);
     render(<ResultsView query={query} results={results} hotelPricesEnabled />);
+    fireEvent.click(screen.getByRole("tab", { name: "숙소 1" }));
     fireEvent.click(screen.getByRole("button", { name: "예약 사이트별 가격 비교" }));
     expect(await screen.findByText(/예약 사이트 · 290,000원/)).toBeInTheDocument();
     expect(fetchMock.mock.calls[0][0]).toContain("/api/hotels/token?checkIn=2026-12-27&checkOut=2026-12-30&adults=2&q=");
