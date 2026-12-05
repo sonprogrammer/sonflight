@@ -53,7 +53,10 @@
     {
       "step": 6,
       "name": "auth-flow",
-      "status": "pending"
+      "status": "completed",
+      "summary": "구글·카카오 OAuth 로그인, 허용 이메일 콜백 검사, 세션 미들웨어 보호, 로그아웃, 설정 안내 및 테스트 추가",
+      "started_at": "2026-12-05T16:19:33+0900",
+      "completed_at": "2026-12-05T16:22:59+0900"
     },
     {
       "step": 7,
