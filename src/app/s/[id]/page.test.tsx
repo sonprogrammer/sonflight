@@ -2,13 +2,17 @@ import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SavedSearch } from "@/types/store";
 
-const { getSearch, createSupabaseAdminClient, notFound } = vi.hoisted(() => ({
+const { getSearch, createSupabaseAdminClient, notFound, getUser, getUserAccess } = vi.hoisted(() => ({
   getSearch: vi.fn(),
   createSupabaseAdminClient: vi.fn(() => ({ role: "admin" })),
   notFound: vi.fn(() => { throw new Error("notFound"); }),
+  getUser: vi.fn(),
+  getUserAccess: vi.fn(),
 }));
 vi.mock("@/services/supabase/repo", () => ({ getSearch }));
 vi.mock("@/services/supabase/admin", () => ({ createSupabaseAdminClient }));
+vi.mock("@/services/supabase/server", () => ({ createSupabaseServerClient: async () => ({ auth: { getUser } }) }));
+vi.mock("@/services/supabase/access", () => ({ getUserAccess }));
 vi.mock("next/navigation", () => ({ notFound }));
 
 import SharePage, { generateMetadata } from "./page";
@@ -33,7 +37,12 @@ const saved: SavedSearch = {
   },
 };
 
-beforeEach(() => { vi.clearAllMocks(); getSearch.mockResolvedValue(saved); });
+beforeEach(() => {
+  vi.clearAllMocks();
+  getSearch.mockResolvedValue(saved);
+  getUser.mockResolvedValue({ data: { user: null } });
+  getUserAccess.mockResolvedValue(null);
+});
 
 describe("SharePage", () => {
   it("저장된 검색 결과와 조회 시각을 공개 화면에 표시한다", async () => {
@@ -46,6 +55,21 @@ describe("SharePage", () => {
     expect(screen.queryByRole("button", { name: "예약 사이트별 가격 비교" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "가족에게 공유하기" })).not.toBeInTheDocument();
     expect(getSearch).toHaveBeenCalledWith(createSupabaseAdminClient.mock.results[0].value, id);
+  });
+
+  it("로그인하지 않은 사람에게는 저장 버튼을 보여주지 않는다", async () => {
+    render(await SharePage({ params: Promise.resolve({ id }) }));
+    expect(screen.queryByRole("button", { name: "저장" })).not.toBeInTheDocument();
+  });
+
+  it("승인된 사용자는 공유 페이지에서도 저장할 수 있다", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: [] })));
+    getUser.mockResolvedValue({ data: { user: { id: "viewer" } } });
+    getUserAccess.mockResolvedValue({ userId: "viewer", email: "v@example.com", role: "user", approved: true });
+    render(await SharePage({ params: Promise.resolve({ id }) }));
+    expect(screen.getByRole("button", { name: "저장" })).toBeInTheDocument();
+    expect(getUserAccess).toHaveBeenCalledWith(createSupabaseAdminClient.mock.results[0].value, "viewer");
+    vi.unstubAllGlobals();
   });
 
   it("없는 검색 결과는 notFound로 처리한다", async () => {

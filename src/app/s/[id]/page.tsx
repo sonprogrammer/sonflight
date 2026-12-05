@@ -4,8 +4,10 @@ import { notFound } from "next/navigation";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { ResultsView } from "@/components/results/ResultsView";
 import { formatKrw } from "@/lib/format";
+import { getUserAccess } from "@/services/supabase/access";
 import { createSupabaseAdminClient } from "@/services/supabase/admin";
 import { getSearch } from "@/services/supabase/repo";
+import { createSupabaseServerClient } from "@/services/supabase/server";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -32,6 +34,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function SharePage({ params }: Props) {
   const search = await loadSearch((await params).id);
+  const { data: { user } } = await (await createSupabaseServerClient()).auth.getUser();
+  const canSave = user ? (await getUserAccess(createSupabaseAdminClient(), user.id))?.approved === true : false;
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(search.results.searchedAt));
   const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value;
   const searchedAt = `${part("month")}월 ${part("day")}일 ${part("hour")}:${part("minute")}`;
@@ -41,7 +45,7 @@ export default async function SharePage({ params }: Props) {
     <main className="mx-auto max-w-3xl space-y-8 px-4 py-8">
       <h1 className="text-3xl font-semibold tracking-[-0.03em]">여행 검색 결과</h1>
       <p className="text-lg leading-relaxed text-body">{searchedAt} 기준 가격이에요. 실제 가격은 예약 사이트에서 확인해 주세요.</p>
-      <ResultsView query={search.query} results={search.results} hotelPricesEnabled={false} />
+      <ResultsView query={search.query} results={search.results} hotelPricesEnabled={false} saveSearchId={canSave ? search.id : undefined} />
       <Link href="/" className="flex min-h-14 items-center justify-center rounded-full bg-accent px-5 text-lg font-semibold text-white hover:bg-ask">나도 검색해 보기</Link>
     </main>
   </>;

@@ -23,6 +23,7 @@ describe("ChatPanel", () => {
   it("관리자에게만 사용자 관리 링크를 보여주고 로그아웃은 POST로 보낸다", () => {
     const { rerender } = render(<ChatPanel />);
     expect(screen.queryByRole("link", { name: "사용자 관리" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "저장함" })).toHaveAttribute("href", "/saved");
     rerender(<ChatPanel isAdmin />);
     expect(screen.getByRole("link", { name: "사용자 관리" })).toHaveAttribute("href", "/admin/users");
     const form = screen.getByRole("button", { name: "로그아웃" }).closest("form");
@@ -82,7 +83,8 @@ describe("ChatPanel", () => {
   });
 
   it("후속 검색의 결과로 이전 결과를 교체한다", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce({ json: async () => results("도쿄") }).mockResolvedValueOnce({ json: async () => results("오사카") }));
+    const chat = vi.fn().mockResolvedValueOnce({ json: async () => results("도쿄") }).mockResolvedValueOnce({ json: async () => results("오사카") });
+    vi.stubGlobal("fetch", vi.fn((url: string) => url.startsWith("/api/saved") ? Promise.resolve(Response.json({ items: [] })) : chat()));
     render(<ChatPanel />);
     send("도쿄");
     expect(await screen.findByRole("region", { name: "검색 조건" })).toHaveTextContent("도쿄");

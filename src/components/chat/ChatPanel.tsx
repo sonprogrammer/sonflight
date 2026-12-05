@@ -99,8 +99,8 @@ export function ChatPanel({ isAdmin }: { isAdmin?: boolean }) {
         </AssistantBubble>}
       </div>
       {results && <div className="space-y-6">
-        <ResultsView query={results.query} results={results.results} hotelPricesEnabled />
-        <ShareButton shareId={results.shareId} />
+        <ResultsView query={results.query} results={results.results} hotelPricesEnabled saveSearchId={results.shareId} />
+        <ShareButton path={`/s/${results.shareId}`} title="여행 검색 결과" />
       </div>}
     </main>
     <form onSubmit={onSubmit} className="sticky bottom-0 border-t border-line bg-card">
