@@ -15,7 +15,8 @@
       "name": "trip-query",
       "status": "completed",
       "summary": "src/types/trip.ts의 TripQuery·TripQueryPatch 스키마와 src/lib/trip-query.ts의 mergeTripQuery·resolveDates·validateDates·getMissingFields·isSearchReady, src/lib/questions.ts의 buildQuestion 및 테스트 추가",
-      "started_at": "2026-12-05T16:02:24+0900"
+      "started_at": "2026-12-05T16:02:24+0900",
+      "completed_at": "2026-12-05T16:05:26+0900"
     },
     {
       "step": 2,
