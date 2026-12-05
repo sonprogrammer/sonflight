@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+html {
+  font-size: 112.5%;
+}
+
+body {
+  font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
