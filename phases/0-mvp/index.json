@@ -64,7 +64,7 @@
       "status": "completed",
       "summary": "ChatResponse와 대화 턴 서비스, POST /api/chat·GET /api/hotels/[token] 라우트 및 TDD 테스트 추가",
       "started_at": "2026-12-05T16:23:23+0900",
-      "completed_at": "2026-12-05T16:28:39+0900"
+      "completed_at": "2026-12-05T16:29:10+0900"
     },
     {
       "step": 8,
