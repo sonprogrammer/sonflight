@@ -26,6 +26,7 @@ describe("ChatPanel", () => {
     fireEvent.click(screen.getByRole("button", { name: "보내기" }));
     expect(await screen.findByText("검색 결과를 찾았어요.")).toBeInTheDocument();
     expect(screen.getByText("조건에 맞는 항공권이 없어요.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "가족에게 공유하기" })).toBeInTheDocument();
   });
 
   it("전송 중에는 버튼을 막고 대기 안내를 보여준다", async () => {
