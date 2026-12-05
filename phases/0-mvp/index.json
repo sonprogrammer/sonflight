@@ -7,7 +7,8 @@
       "name": "project-setup",
       "status": "completed",
       "summary": "Next.js 16 App Router·Tailwind 골격, Vitest 환경, 한국어 기본 레이아웃, 홈 스모크 테스트와 .env.example 생성",
-      "started_at": "2026-12-05T15:59:01+0900"
+      "started_at": "2026-12-05T15:59:01+0900",
+      "completed_at": "2026-12-05T16:02:24+0900"
     },
     {
       "step": 1,
