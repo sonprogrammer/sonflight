@@ -4,7 +4,7 @@
 
 먼저 아래 파일들을 읽고 프로젝트의 아키텍처와 설계 의도를 파악하라:
 
-- `/CLAUDE.md`
+- `/AGENTS.md`
 - `/docs/PRD.md` (핵심 기능 4, 5)
 - `/docs/UI_GUIDE.md` (전부, 반드시 따를 것)
 - `/src/types/` 전체 (특히 `chat.ts`, `offers.ts`, `store.ts`)

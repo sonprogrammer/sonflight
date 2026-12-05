@@ -4,7 +4,7 @@
 
 먼저 아래 파일들을 읽고 프로젝트의 아키텍처와 설계 의도를 파악하라:
 
-- `/CLAUDE.md`
+- `/AGENTS.md`
 - `/docs/PRD.md`
 - `/docs/ADR.md`
 - `/docs/UI_GUIDE.md` ("숫자·날짜 표기" 절)

@@ -4,19 +4,19 @@
 
 먼저 아래 파일들을 읽고 프로젝트의 아키텍처와 설계 의도를 파악하라:
 
-- `/CLAUDE.md`
+- `/AGENTS.md`
 - `/docs/ARCHITECTURE.md`
 - `/docs/ADR.md`
 - `/docs/UI_GUIDE.md`
 - `/.gitignore`
-- `/.claude/settings.json` (Stop 훅이 `npm run lint && npm run build && npm run test`를 실행한다)
+- `/.codex/hooks.json` (Stop 훅이 `npm run lint && npm run build && npm run test`를 실행한다)
 
 ## 작업
 
 Next.js 프로젝트 골격과 테스트 환경을 만든다. 기능 코드는 만들지 않는다.
 
 1. **Next.js 생성**
-   - 이 디렉토리에는 이미 `CLAUDE.md`, `docs/`, `scripts/`, `phases/`, `.claude/`, `.gitignore`가 있다. `create-next-app`을 현재 디렉토리에 직접 실행하면 충돌할 수 있으므로, 프로젝트 밖 임시 디렉토리에 생성한 뒤 필요한 파일만 옮겨라.
+   - 이 디렉토리에는 이미 `AGENTS.md`, `docs/`, `scripts/`, `phases/`, `.codex/`, `.agents/`, `.gitignore`가 있다. `create-next-app`을 현재 디렉토리에 직접 실행하면 충돌할 수 있으므로, 프로젝트 밖 임시 디렉토리에 생성한 뒤 필요한 파일만 옮겨라.
    - 옵션: TypeScript, ESLint, Tailwind CSS, App Router, `src/` 디렉토리, import alias `@/*`, 패키지 매니저 npm.
    - 기존 `.gitignore`는 덮어쓰지 말고 create-next-app의 항목을 병합하라. `.env`, `.env*.local`이 무시되도록 하라. `.env.example`은 무시되면 안 된다.
    - `tsconfig.json`의 `strict: true` 유지.
@@ -63,7 +63,7 @@ npm run test
 
 ## 금지사항
 
-- `docs/`, `CLAUDE.md`, `scripts/`, `phases/`, `.claude/`의 기존 파일을 지우거나 덮어쓰지 마라. 이유: 하네스와 설계 문서가 사라진다.
+- `docs/`, `AGENTS.md`, `scripts/`, `phases/`, `.codex/`, `.agents/`의 기존 파일을 지우거나 덮어쓰지 마라. 이유: 하네스와 설계 문서가 사라진다.
 - Supabase, openai, zod 등 이후 step의 의존성을 미리 설치하지 마라. 이유: 각 step이 필요할 때 추가한다.
 - 다크모드, 보라/인디고 색상, 그라데이션을 넣지 마라. 이유: UI_GUIDE.md 위반.
 - 기존 테스트를 깨뜨리지 마라

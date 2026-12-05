@@ -4,7 +4,7 @@
 
 먼저 아래 파일들을 읽고 프로젝트의 아키텍처와 설계 의도를 파악하라:
 
-- `/CLAUDE.md`
+- `/AGENTS.md`
 - `/docs/PRD.md`
 - `/docs/ARCHITECTURE.md` ("데이터 흐름")
 - `/docs/ADR.md`
@@ -90,7 +90,7 @@ npm run test
 
 1. 위 AC 커맨드를 실행한다.
 2. 아키텍처 체크리스트를 확인한다:
-   - 검색 API 호출 전에 사용량 확인이 반드시 일어나는가? (CLAUDE.md CRITICAL)
+   - 검색 API 호출 전에 사용량 확인이 반드시 일어나는가? (AGENTS.md CRITICAL)
    - `chat.ts`가 SerpApi 응답 형식을 모르고 `FlightProvider`/`HotelProvider`만 쓰는가?
    - 오류 응답에 내부 예외 메시지·스택이 노출되지 않는가?
 3. 결과에 따라 `phases/0-mvp/index.json`의 해당 step을 업데이트한다:

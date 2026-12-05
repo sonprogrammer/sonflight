@@ -4,7 +4,7 @@
 
 먼저 아래 파일들을 읽고 프로젝트의 아키텍처와 설계 의도를 파악하라:
 
-- `/CLAUDE.md`
+- `/AGENTS.md`
 - `/docs/PRD.md` (핵심 기능 2, 5)
 - `/docs/ADR.md` (ADR-004, ADR-005)
 - `/src/types/trip.ts`, `/src/lib/trip-query.ts` (Step 1)

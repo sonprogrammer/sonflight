@@ -4,7 +4,7 @@
 
 먼저 아래 파일들을 읽고 프로젝트의 아키텍처와 설계 의도를 파악하라:
 
-- `/CLAUDE.md`
+- `/AGENTS.md`
 - `/docs/ARCHITECTURE.md`
 - `/docs/ADR.md` (ADR-002, ADR-007)
 - `/docs/API_RESEARCH.md`
@@ -66,7 +66,7 @@ export function createSerpApiProviders(opts: {
 - **숙소 가격 상세**: 같은 엔진에 `property_token`을 넣어 호출. 응답의 예약 사이트별 가격 목록(`featured_prices`, `prices` 등)을 `HotelPriceSource[]`로 변환.
 - HTTP 오류, JSON 파싱 실패, 응답의 `error` 필드는 모두 `ProviderError`로 던진다.
 - 정확한 필드명은 SerpApi 공식 문서(https://serpapi.com/google-flights-api, https://serpapi.com/google-hotels-api, https://serpapi.com/google-hotels-property-details-api)를 읽고 확인하라. 위 필드명과 다르면 문서를 따르고, summary에 기록하라.
-- SerpApi 응답 형식은 이 폴더 밖으로 나가면 안 된다(CLAUDE.md CRITICAL).
+- SerpApi 응답 형식은 이 폴더 밖으로 나가면 안 된다(AGENTS.md CRITICAL).
 
 ### 3. Fixture
 - `tests/fixtures/serpapi/google-flights.json`, `google-hotels.json`, `google-hotels-property.json`: SerpApi 문서의 응답 예시 형식을 따라 도쿄 2인 왕복/숙박 상황으로 만든 샘플. 항공 5개 이상(직항·경유 섞어서), 숙소 5개 이상(가격 없는 숙소 1개 포함).
