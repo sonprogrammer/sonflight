@@ -40,7 +40,7 @@
       "status": "completed",
       "summary": "createLlmClient·extractTripPatch·ExtractError 구현과 LLM 응답 fixture·TDD 테스트 추가",
       "started_at": "2026-12-05T16:13:18+0900",
-      "completed_at": "2026-12-05T16:15:51+0900"
+      "completed_at": "2026-12-05T16:16:18+0900"
     },
     {
       "step": 5,
