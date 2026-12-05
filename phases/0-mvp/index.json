@@ -48,7 +48,7 @@
       "status": "completed",
       "summary": "5개 테이블·RLS·increment_usage 마이그레이션과 createSupabaseServerClient·createSupabaseBrowserClient·createSupabaseAdminClient·저장소 함수·buildCacheKey 및 테스트 추가",
       "started_at": "2026-12-05T16:16:19+0900",
-      "completed_at": "2026-12-05T16:19:10+0900"
+      "completed_at": "2026-12-05T16:19:33+0900"
     },
     {
       "step": 6,
