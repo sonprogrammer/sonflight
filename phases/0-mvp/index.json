@@ -21,7 +21,10 @@
     {
       "step": 2,
       "name": "combine-format",
-      "status": "pending"
+      "status": "completed",
+      "summary": "src/types/offers.ts의 FlightOffer·HotelOffer·Combo 등 타입, src/lib/budget.ts의 getFlightHotelLimitKrw, src/lib/combine.ts의 buildCombos, src/lib/format.ts의 표시 포맷터와 테스트 추가",
+      "started_at": "2026-12-05T16:05:26+0900",
+      "completed_at": "2026-12-05T16:07:37+0900"
     },
     {
       "step": 3,
