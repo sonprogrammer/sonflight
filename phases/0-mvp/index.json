@@ -69,7 +69,10 @@
     {
       "step": 8,
       "name": "chat-ui",
-      "status": "pending"
+      "status": "completed",
+      "summary": "src/components/results/ResultsView.tsx·ResultLists.tsx·HotelPrices.tsx와 src/components/chat/ChatPanel.tsx의 검색 결과·대화 UI 및 컴포넌트 테스트 추가",
+      "started_at": "2026-12-05T16:29:11+0900",
+      "completed_at": "2026-12-05T16:33:30+0900"
     },
     {
       "step": 9,
