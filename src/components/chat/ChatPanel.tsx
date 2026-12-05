@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { ChatResponse } from "@/types/chat";
 import type { TripQuery } from "@/types/trip";
 import { newConditionValues } from "@/lib/conditions";
-import { AccountLinks, AppHeader, PlaneIcon } from "@/components/layout/AppHeader";
+import { AccountLinks, AppHeader, Logo } from "@/components/layout/AppHeader";
 import { HeroShell } from "@/components/layout/HeroShell";
 import { ResultsView } from "@/components/results/ResultsView";
 import { ShareButton } from "@/components/results/ShareButton";
@@ -16,7 +16,7 @@ type Message = { role: "user" | "assistant"; text: string; stamps?: string[] };
 
 function AssistantBubble({ children }: { children: React.ReactNode }) {
   return <div className="flex items-start gap-2.5">
-    <span aria-hidden="true" className="mt-7 flex size-9 flex-none items-center justify-center rounded-full bg-ink text-white"><PlaneIcon className="size-5" /></span>
+    <span aria-hidden="true" className="mt-7 flex size-9 flex-none items-center justify-center rounded-full border border-line bg-card"><Logo className="size-9" /></span>
     <div className="min-w-0 max-w-[85%] space-y-1.5">
       <p className="text-sm font-medium text-muted">Son Flight</p>
       <div className="space-y-2.5 rounded-3xl rounded-tl-md border border-line bg-card px-5 py-3.5 shadow-sm">{children}</div>

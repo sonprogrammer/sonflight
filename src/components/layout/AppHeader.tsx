@@ -1,7 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
 
-export function PlaneIcon({ className }: { className?: string }) {
-  return <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M2.5 13.5l19-7-5.5 13-3.5-5.5-10-0.5z" /><path d="M12.5 14l9-7.5" /></svg>;
+export function Logo({ className }: { className?: string }) {
+  return <Image src="/images/sonflight-logo.png" alt="" width={96} height={96} className={className} />;
 }
 
 export function AppHeader({ variant, children }: { variant: "hero" | "bar"; children?: React.ReactNode }) {
@@ -9,7 +10,7 @@ export function AppHeader({ variant, children }: { variant: "hero" | "bar"; chil
     <header className={variant === "bar" ? "border-b border-line bg-card text-ink" : "relative text-white"}>
       <div className={`mx-auto flex flex-wrap items-center justify-between gap-3 px-4 ${variant === "bar" ? "max-w-3xl py-1" : "max-w-6xl py-4"}`}>
         <Link href="/" className="flex min-h-12 items-center gap-2 text-xl font-semibold tracking-tight">
-          <PlaneIcon className="size-6" />
+          <Logo className="size-10" />
           Son Flight
         </Link>
         {children && <nav aria-label="계정" className="flex items-center gap-1">{children}</nav>}

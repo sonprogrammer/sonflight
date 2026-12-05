@@ -8,6 +8,16 @@ const nanumMyeongjo = Nanum_Myeongjo({ weight: "800", subsets: ["latin"], variab
 
 export const metadata: Metadata = {
   title: "Son Flight",
+  description: "항공권·호텔을 한 번에 찾는 여행 서비스",
+  openGraph: {
+    title: "Son Flight",
+    description: "항공권·호텔을 한 번에 찾는 여행 서비스",
+    siteName: "Son Flight",
+    locale: "ko_KR",
+    type: "website",
+    images: [{ url: "/images/sonflight_og.png", width: 1731, height: 909, alt: "Son Flight" }],
+  },
+  twitter: { card: "summary_large_image", images: ["/images/sonflight_og.png"] },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
