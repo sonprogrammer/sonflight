@@ -63,16 +63,29 @@ export function createSerpApiProviders(opts: {
   return {
     flights: {
       async searchFlights(p: FlightSearchParams): Promise<FlightOffer[]> {
-        const data = await search<FlightsResponse>({
-          engine: "google_flights",
-          departure_id: p.originCodes.join(","),
-          arrival_id: p.destinationCodes.join(","),
-          outbound_date: p.departDate,
-          return_date: p.returnDate,
-          type: "1",
-          adults: String(p.adults),
-          ...(p.directOnly ? { stops: "1" } : {}),
-        });
+        async function requestFlights(departureId: string, arrivalId: string): Promise<FlightsResponse | null> {
+          try {
+            return await search<FlightsResponse>({
+              engine: "google_flights",
+              departure_id: departureId,
+              arrival_id: arrivalId,
+              outbound_date: p.departDate,
+              return_date: p.returnDate,
+              type: "1",
+              adults: String(p.adults),
+              ...(p.directOnly ? { stops: "1" } : {}),
+            });
+          } catch (error) {
+            if (error instanceof ProviderError && error.message === "SerpApi: Google Flights hasn't returned any results for this query.") return null;
+            throw error;
+          }
+        }
+
+        let data = await requestFlights(p.originCodes.join(","), p.destinationCodes.join(","));
+        if (!data && (p.originCodes.length > 1 || p.destinationCodes.length > 1)) {
+          data = await requestFlights(p.originCodes[0], p.destinationCodes[0]);
+        }
+        if (!data) return [];
         return [...(data.best_flights ?? []), ...(data.other_flights ?? [])]
           .filter((result) => result.flights.length > 0 && Number.isFinite(result.price))
           .map((result) => {

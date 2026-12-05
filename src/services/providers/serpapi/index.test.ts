@@ -26,6 +26,27 @@ describe("SerpApi providers", () => {
     expect(offers[0].id).toBe((await flights.searchFlights(flightParams))[0].id);
   });
 
+  it("retries a single airport pair when a multi-airport flight search returns no results", async () => {
+    const fetchFn = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(response({ error: "Google Flights hasn't returned any results for this query." }))
+      .mockResolvedValueOnce(response(flightsFixture));
+    const { flights } = createSerpApiProviders({ apiKey: "test-key", fetchFn });
+
+    expect(await flights.searchFlights(flightParams)).toHaveLength(6);
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+    const retry = new URL(String(fetchFn.mock.calls[1][0]));
+    expect(retry.searchParams.get("departure_id")).toBe("ICN");
+    expect(retry.searchParams.get("arrival_id")).toBe("NRT");
+  });
+
+  it("returns no flights when SerpApi reports no flights for a single airport pair", async () => {
+    const fetchFn = vi.fn<typeof fetch>().mockResolvedValue(response({ error: "Google Flights hasn't returned any results for this query." }));
+    const { flights } = createSerpApiProviders({ apiKey: "test-key", fetchFn });
+
+    expect(await flights.searchFlights({ ...flightParams, originCodes: ["ICN"], destinationCodes: ["NRT"] })).toEqual([]);
+    expect(fetchFn).toHaveBeenCalledOnce();
+  });
+
   it("passes hotel parameters and excludes properties without prices", async () => {
     const fetchFn = vi.fn<typeof fetch>(async () => response(hotelsFixture));
     const { hotels } = createSerpApiProviders({ apiKey: "test-key", fetchFn });
