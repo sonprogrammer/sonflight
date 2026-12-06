@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import type { TripQuery } from "@/types/trip";
 import type { SearchResults } from "@/types/store";
 import type { Combo } from "@/types/offers";
@@ -8,6 +8,8 @@ import { formatDateKo, formatKrw } from "@/lib/format";
 import { getBudgetUsage } from "@/lib/budget";
 import { FlightList, HotelList, linkClass } from "./ResultLists";
 import { flightSummary } from "@/lib/flight-summary";
+import { savedItemKey } from "@/lib/saved";
+import { SaveButton, useSavedIds } from "./SaveButton";
 
 const budgetScopeNames = {
   flight_hotel_total: "항공+숙소",
@@ -27,7 +29,7 @@ function BudgetLine({ combo, query }: { combo: Combo; query: TripQuery }) {
   </div>;
 }
 
-function ComboCard({ combo, query, featured }: { combo: Combo; query: TripQuery; featured: boolean }) {
+export function ComboCard({ combo, query, featured, footer }: { combo: Combo; query: TripQuery; featured: boolean; footer?: ReactNode }) {
   const hotelInfo = [combo.hotel.hotelClass !== undefined && `${combo.hotel.hotelClass}성급`, combo.hotel.rating !== undefined && `평점 ${combo.hotel.rating}`].filter(Boolean).join(" · ");
   return (
     <article className="rounded-3xl border border-line bg-card shadow-sm">
@@ -57,14 +59,19 @@ function ComboCard({ combo, query, featured }: { combo: Combo; query: TripQuery;
           {combo.hotel.url && <a href={combo.hotel.url} target="_blank" rel="noopener noreferrer" className={`${linkClass} ml-auto`}>숙소 보기</a>}
         </div>
       </div>
+      {footer && <div className="border-t border-line px-6 py-4">{footer}</div>}
     </article>
   );
 }
 
 type TabKey = "combos" | "flights" | "hotels";
 
-export function ResultsView({ query, results, hotelPricesEnabled }: { query: TripQuery; results: SearchResults; hotelPricesEnabled: boolean }) {
+export function ResultsView({ query, results, hotelPricesEnabled, saveSearchId }: { query: TripQuery; results: SearchResults; hotelPricesEnabled: boolean; saveSearchId?: string }) {
   const id = useId();
+  const [savedIds, setSavedIds] = useSavedIds(saveSearchId);
+  const saveButton = (kind: "combo" | "flight" | "hotel", itemKey: string) => saveSearchId
+    ? <SaveButton searchId={saveSearchId} kind={kind} itemKey={itemKey} ids={savedIds} setIds={setSavedIds} />
+    : undefined;
   const hasCombos = results.combos.length > 0;
   const [tab, setTab] = useState<TabKey>(hasCombos ? "combos" : "flights");
   const summary = [
@@ -102,10 +109,10 @@ export function ResultsView({ query, results, hotelPricesEnabled }: { query: Tri
       {hasCombos && <div {...panelProps("combos")} className="space-y-4">
         {results.combos.length === 1 && results.combos[0].withinBudget === false && <p className="text-lg text-body">예산 안에 맞는 조합이 없어 가장 저렴한 조합을 보여드려요.</p>}
         {query.budget?.scope === "trip_total" && <p className="text-lg text-body">현지 경비는 1인 하루 10만원으로 계산했어요.</p>}
-        <div className="grid gap-4">{results.combos.slice(0, 3).map((combo, index) => <ComboCard key={`${combo.flight.id}-${combo.hotel.id}-${combo.label}`} combo={combo} query={query} featured={index === 0} />)}</div>
+        <div className="grid gap-4">{results.combos.slice(0, 3).map((combo, index) => <ComboCard key={`${combo.flight.id}-${combo.hotel.id}-${combo.label}`} combo={combo} query={query} featured={index === 0} footer={saveButton("combo", savedItemKey("combo", combo))} />)}</div>
       </div>}
-      <div {...panelProps("flights")}><FlightList flights={results.flights} /></div>
-      <div {...panelProps("hotels")}><HotelList hotels={results.hotels} query={query} hotelPricesEnabled={hotelPricesEnabled} /></div>
+      <div {...panelProps("flights")}><FlightList flights={results.flights} footer={saveSearchId ? (flight) => saveButton("flight", savedItemKey("flight", flight)) : undefined} /></div>
+      <div {...panelProps("hotels")}><HotelList hotels={results.hotels} query={query} hotelPricesEnabled={hotelPricesEnabled} footer={saveSearchId ? (hotel) => saveButton("hotel", savedItemKey("hotel", hotel)) : undefined} /></div>
     </div>
   );
 }

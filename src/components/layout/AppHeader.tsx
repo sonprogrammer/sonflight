@@ -21,6 +21,7 @@ export function AppHeader({ variant, children }: { variant: "hero" | "bar"; chil
 
 export function AccountLinks({ isAdmin, signOutLabel = "로그아웃" }: { isAdmin?: boolean; signOutLabel?: string }) {
   return <>
+    <Link href="/saved" className="flex min-h-12 items-center px-3 text-base font-medium opacity-90 hover:opacity-100">저장함</Link>
     {isAdmin && <Link href="/admin/users" className="flex min-h-12 items-center px-3 text-base font-medium opacity-90 hover:opacity-100">사용자 관리</Link>}
     <form action="/auth/signout" method="post">
       <button type="submit" className="min-h-11 rounded-full border border-current px-4 text-base font-medium whitespace-nowrap opacity-90 hover:opacity-100">{signOutLabel}</button>
