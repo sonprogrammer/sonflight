@@ -1,5 +1,5 @@
 export default function Loading() {
-  return <main className="mx-auto max-w-3xl space-y-8 px-4 py-8">
+  return <main className="mx-auto w-full max-w-3xl space-y-8 px-4 py-8">
     <p role="status" className="flex items-center gap-2 text-lg text-body">
       <svg className="size-5 flex-none animate-spin motion-reduce:animate-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9" /></svg>
       불러오는 중이에요

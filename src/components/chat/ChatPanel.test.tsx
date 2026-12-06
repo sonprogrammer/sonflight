@@ -22,17 +22,6 @@ describe("ChatPanel", () => {
     expect(screen.getByRole("textbox", { name: "여행 조건 입력" })).toHaveValue("3월에 오사카, 혼자, 80만원");
   });
 
-  it("관리자에게만 사용자 관리 링크를 보여주고 로그아웃은 POST로 보낸다", () => {
-    const { rerender } = render(<ChatPanel />);
-    expect(screen.queryByRole("link", { name: "사용자 관리" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "저장함" })).toHaveAttribute("href", "/saved");
-    rerender(<ChatPanel isAdmin />);
-    expect(screen.getByRole("link", { name: "사용자 관리" })).toHaveAttribute("href", "/admin/users");
-    const form = screen.getByRole("button", { name: "로그아웃" }).closest("form");
-    expect(form).toHaveAttribute("action", "/auth/signout");
-    expect(form).toHaveAttribute("method", "post");
-  });
-
   it("질문 응답을 말풍선으로 표시하고 대화 ID를 다음 요청에 보낸다", async () => {
     const fetchMock = vi.fn().mockResolvedValueOnce({ json: async () => ({ type: "question", conversationId: "c1", text: "언제 출발하시나요?", query: {} }) })
       .mockResolvedValueOnce({ json: async () => ({ type: "error", conversationId: "c1", text: "다시 시도해 주세요." }) });

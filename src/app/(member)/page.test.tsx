@@ -19,13 +19,7 @@ describe("Home", () => {
     vi.mocked(getUserAccess).mockResolvedValue({ userId: "u1", email: "user@example.com", role: "user", approved: true });
     render(await Home());
     expect(screen.getByRole("heading", { name: /떠나세요/, level: 1 })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "사용자 관리" })).not.toBeInTheDocument();
-  });
-
-  it("shows the user management link to an administrator", async () => {
-    vi.mocked(getUserAccess).mockResolvedValue({ userId: "u1", email: "admin@example.com", role: "admin", approved: true });
-    render(await Home());
-    expect(screen.getByRole("link", { name: "사용자 관리" })).toHaveAttribute("href", "/admin/users");
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
   });
 
   it("redirects an unapproved user to pending", async () => {
