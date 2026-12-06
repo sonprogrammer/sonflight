@@ -1,7 +1,9 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChatPanel } from "./ChatPanel";
 
+const scrollIntoView = vi.fn();
+beforeEach(() => { scrollIntoView.mockClear(); Element.prototype.scrollIntoView = scrollIntoView; });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 function send(text: string) {
@@ -60,9 +62,19 @@ describe("ChatPanel", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ json: async () => results("도쿄") }));
     render(<ChatPanel />);
     send("여행 검색");
-    expect(await screen.findByText("검색 결과를 찾았어요.")).toBeInTheDocument();
+    expect(await screen.findByText("검색 결과를 찾았어요. 바로 아래에서 확인해 보세요.")).toBeInTheDocument();
     expect(screen.getByText("조건에 맞는 항공권이 없어요.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "가족에게 공유하기" })).toBeInTheDocument();
+  });
+
+  it("새 말풍선이 생기면 그 말풍선까지 화면을 내린다", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ json: async () => ({ type: "question", conversationId: "c1", text: "언제 출발하시나요?", query: {} }) }));
+    render(<ChatPanel />);
+    send("도쿄 가요");
+    await screen.findByText("언제 출발하시나요?");
+    const answer = screen.getByText("언제 출발하시나요?");
+    await waitFor(() => expect(scrollIntoView.mock.contexts.at(-1)).toContainElement(answer));
+    expect(scrollIntoView).toHaveBeenLastCalledWith({ block: "start" });
   });
 
   it("전송 중에는 버튼을 막고 대기 안내를 보여준다", async () => {

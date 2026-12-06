@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { TripQuery } from "@/types/trip";
 import type { SearchResults } from "@/types/store";
 import type { Combo } from "@/types/offers";
@@ -90,6 +90,15 @@ export function ResultsView({ query, results, hotelPricesEnabled, saveSearchId }
     { key: "flights", label: `항공권 ${results.flights.length}` },
     { key: "hotels", label: `숙소 ${results.hotels.length}` },
   ];
+  const moveTab = (event: KeyboardEvent) => {
+    const index = tabs.findIndex((item) => item.key === tab);
+    const nextIndex = { ArrowRight: index + 1, ArrowLeft: index - 1 + tabs.length, Home: 0, End: tabs.length - 1 }[event.key];
+    if (nextIndex === undefined) return;
+    event.preventDefault();
+    const next = tabs[nextIndex % tabs.length].key;
+    setTab(next);
+    document.getElementById(`${id}-${next}-tab`)?.focus();
+  };
   const panelProps = (key: TabKey) => ({ role: "tabpanel", id: `${id}-${key}-panel`, "aria-labelledby": `${id}-${key}-tab`, hidden: tab !== key });
 
   return (
@@ -102,7 +111,7 @@ export function ResultsView({ query, results, hotelPricesEnabled, saveSearchId }
       </section>
 
       <div role="tablist" aria-label="결과 종류" className="grid auto-cols-fr grid-flow-col gap-1 rounded-full bg-chip p-1">
-          {tabs.map((item) => <button key={item.key} type="button" role="tab" id={`${id}-${item.key}-tab`} aria-controls={`${id}-${item.key}-panel`} aria-selected={tab === item.key} onClick={() => setTab(item.key)}
+          {tabs.map((item) => <button key={item.key} type="button" role="tab" id={`${id}-${item.key}-tab`} aria-controls={`${id}-${item.key}-panel`} aria-selected={tab === item.key} tabIndex={tab === item.key ? 0 : -1} onClick={() => setTab(item.key)} onKeyDown={moveTab}
             className={`min-h-12 rounded-full px-2 text-base whitespace-nowrap sm:text-lg ${tab === item.key ? "bg-card font-semibold text-ink shadow-sm" : "font-medium text-muted hover:text-ink"}`}>{item.label}</button>)}
       </div>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ChatResponse } from "@/types/chat";
 import type { TripQuery } from "@/types/trip";
 import { newConditionValues } from "@/lib/conditions";
@@ -31,6 +31,11 @@ export function ChatPanel({ isAdmin }: { isAdmin?: boolean }) {
   const [query, setQuery] = useState<TripQuery>();
   const [results, setResults] = useState<Extract<ChatResponse, { type: "results" }> | null>(null);
   const [loading, setLoading] = useState(false);
+  const messageList = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    messageList.current?.lastElementChild?.scrollIntoView({ block: "start" });
+  }, [messages.length, loading]);
 
   async function send() {
     const message = input.trim();
@@ -44,7 +49,7 @@ export function ChatPanel({ isAdmin }: { isAdmin?: boolean }) {
       if (data.conversationId) setConversationId(data.conversationId);
       const stamps = data.type === "error" ? undefined : newConditionValues(query, data.query);
       if (data.type !== "error") setQuery(data.query);
-      setMessages((current) => [...current, { role: "assistant", text: data.type === "results" ? "검색 결과를 찾았어요." : data.text, stamps }]);
+      setMessages((current) => [...current, { role: "assistant", text: data.type === "results" ? "검색 결과를 찾았어요. 바로 아래에서 확인해 보세요." : data.text, stamps }]);
       if (data.type === "results") setResults(data);
     } catch {
       setMessages((current) => [...current, { role: "assistant", text: "문제가 생겼어요. 잠시 후 다시 시도해 주세요." }]);
@@ -85,7 +90,7 @@ export function ChatPanel({ isAdmin }: { isAdmin?: boolean }) {
     <AppHeader variant="bar"><AccountLinks isAdmin={isAdmin} /></AppHeader>
     <ConditionStrip query={query} />
     <main className="mx-auto w-full max-w-3xl flex-1 space-y-8 px-4 py-6">
-      <div aria-live="polite" className="space-y-5">
+      <div ref={messageList} aria-live="polite" className="space-y-5 *:scroll-mt-4">
         {messages.map((message, index) => message.role === "user"
           ? <div key={index} className="flex justify-end"><p className="max-w-[85%] rounded-3xl rounded-br-md bg-ink px-5 py-3.5 text-lg leading-relaxed text-white">{message.text}</p></div>
           : <AssistantBubble key={index}>
