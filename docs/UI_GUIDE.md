@@ -14,7 +14,10 @@
 | 대화, 결과, 공유, 관리자 | 밝은 미색(`paper`) | 흰 상단 바(아래 얇은 선), 조건 카드, 좌측 정렬 본문 |
 
 - 대화 화면: 상단 바 → 조건 카드(4칸, 아직 모르는 칸은 연한 주황) → 말풍선 → 결과 → 하단 고정 입력창
-- 결과: 검색 조건 요약(어두운 둥근 블록) → 알약형 탭(추천 조합 / 항공권 N / 숙소 N) → 카드
+  - 결과가 나오면 조건 카드를 숨긴다(요약 블록이 대신한다). 결과 뒤에 대화를 이어 가 조건이 바뀌면 다시 보인다.
+  - 새 말풍선이 생기면 그 말풍선이 화면 위쪽에 오도록 스크롤한다(애니메이션 없이).
+- 결과: 검색 조건 요약(어두운 둥근 블록) → 공유 버튼 → 알약형 탭(추천 조합 / 항공권 N / 숙소 N) → 카드
+  - 결과 단위 동작은 공유 하나다. `accent` 주 버튼은 공유에만 쓰고, 자리는 어느 화면이든 요약 블록 바로 아래다.
 - 첫 화면 배경 사진: `public/images/flightbg.png` (`HeroShell`에서 `next/image`로 표시, 위에 어둡게 덮는 층)
 
 ## AI 슬롭 안티패턴 — 하지 마라
@@ -74,7 +77,10 @@
 rounded-3xl border border-line bg-card p-6 shadow-sm
 추천 조합 절취선: border-t border-dashed border-line-strong
 ```
-- 카드 안 링크(예약하러 가기, 사이트 보기, 가격 비교 등)는 텍스트 링크로 카드 오른쪽 아래에 둔다: 정보 `min-w-0 flex-[1_1_14rem]` + 링크 `ml-auto`, 부모 `flex flex-wrap items-end`.
+- 카드 안 링크는 텍스트 링크로 카드 오른쪽 아래에 둔다: 정보 `min-w-0 flex-[1_1_14rem]` + 링크 `ml-auto`, 부모 `flex flex-wrap items-end`. 링크가 여러 개면 한 줄에 나란히 둔다.
+- 링크 이름은 어느 카드에서나 같다: 항공권 `항공권 예약`, 숙소 `숙소 보기`, 숙소 가격 펼치기 `예약 사이트별 가격 비교`, 사이트별 목록 안 `사이트 보기`.
+- 가격은 카드 맨 위에 둔다(숙소는 사진 다음). 화면 낭독 순서는 제목이 먼저이도록 DOM 순서는 두고 `order-first`로 옮긴다.
+- 카드 아래 동작 영역(저장, 메모 등)은 `border-t border-line px-6 py-4` footer에 둔다.
 
 ### 버튼 (모두 알약형, 글자는 whitespace-nowrap)
 ```
@@ -85,7 +91,8 @@ rounded-3xl border border-line bg-card p-6 shadow-sm
 텍스트:   min-h-12 text-lg font-medium underline decoration-line-strong underline-offset-4 hover:decoration-ink
 ```
 
-### 탭
+### 탭 (`src/components/ui/PillTabs.tsx`)
+- 좌우 방향키·Home·End로 옮기고, Tab 키는 선택된 탭에만 멈춘다(roving tabindex).
 ```
 목록: grid auto-cols-fr grid-flow-col gap-1 rounded-full bg-chip p-1
 선택: rounded-full bg-card font-semibold shadow-sm / 나머지: font-medium text-muted

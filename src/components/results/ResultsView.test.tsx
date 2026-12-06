@@ -84,7 +84,7 @@ describe("ResultsView", () => {
 
   it("예약 링크를 새 탭에서 안전하게 열고 빈 결과를 안내한다", () => {
     render(<ResultsView query={query} results={{ ...results, combos: [], hotels: [] }} hotelPricesEnabled={false} />);
-    const link = screen.getByRole("link", { name: "예약하러 가기" });
+    const link = screen.getByRole("link", { name: "항공권 예약" });
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
     expect(screen.getByText("조건에 맞는 숙소가 없어요.")).toBeInTheDocument();
@@ -118,6 +118,35 @@ describe("ResultsView", () => {
     expect(combos).toHaveAttribute("aria-selected", "true");
   });
 
+  it("같은 동작은 어느 카드에서나 같은 이름이고, footer는 구분선 아래에 둔다", () => {
+    render(<ResultsView query={query} results={results} hotelPricesEnabled={false} saveSearchId="s1" />);
+    const combo = within(screen.getByRole("tabpanel", { name: "추천 조합" }));
+    expect(combo.getByRole("link", { name: "항공권 예약" })).toBeInTheDocument();
+    expect(combo.getByRole("link", { name: "숙소 보기" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "항공권 1" }));
+    const flights = within(screen.getByRole("tabpanel", { name: "항공권 1" }));
+    expect(flights.getByRole("link", { name: "항공권 예약" })).toBeInTheDocument();
+    expect(flights.getByRole("button", { name: "저장" }).closest(".border-t")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "숙소 1" }));
+    const hotels = within(screen.getByRole("tabpanel", { name: "숙소 1" }));
+    expect(hotels.getByRole("link", { name: "숙소 보기" })).toBeInTheDocument();
+    expect(hotels.getByRole("button", { name: "저장" }).closest(".border-t")).toBeInTheDocument();
+  });
+
+  it("공유 버튼 자리를 요약 블록 바로 아래에 둔다", () => {
+    render(<ResultsView query={query} results={results} hotelPricesEnabled={false} share={<button type="button">공유</button>} />);
+    expect(screen.getByRole("region", { name: "검색 조건" }).nextElementSibling).toContainElement(screen.getByRole("button", { name: "공유" }));
+  });
+
+  it("숙소 가격을 확인하는 동안 스피너와 안내를 보여준다", () => {
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
+    render(<ResultsView query={query} results={results} hotelPricesEnabled />);
+    fireEvent.click(screen.getByRole("tab", { name: "숙소 1" }));
+    fireEvent.click(screen.getByRole("button", { name: "예약 사이트별 가격 비교" }));
+    expect(screen.getByRole("status")).toHaveTextContent("가격 확인 중이에요");
+    expect(screen.getByRole("status").querySelector("svg.animate-spin")).toBeInTheDocument();
+  });
+
   it("숙소 예약 사이트별 가격을 내부 API에서 조회해 펼친다", async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => [{ source: "예약 사이트", totalPriceKrw: 290000, url: "https://example.com/book" }] });
     vi.stubGlobal("fetch", fetchMock);
@@ -126,7 +155,7 @@ describe("ResultsView", () => {
     fireEvent.click(screen.getByRole("button", { name: "예약 사이트별 가격 비교" }));
     expect(await screen.findByText(/예약 사이트 · 290,000원/)).toBeInTheDocument();
     expect(fetchMock.mock.calls[0][0]).toContain("/api/hotels/token?checkIn=2026-12-27&checkOut=2026-12-30&adults=2&q=");
-    const link = screen.getAllByRole("link", { name: "사이트 보기" })[1];
+    const link = screen.getByRole("link", { name: "사이트 보기" });
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });

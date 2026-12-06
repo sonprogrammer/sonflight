@@ -88,7 +88,7 @@ export function ChatPanel({ isAdmin }: { isAdmin?: boolean }) {
 
   return <div className="flex min-h-dvh flex-col">
     <AppHeader variant="bar"><AccountLinks isAdmin={isAdmin} /></AppHeader>
-    <ConditionStrip query={query} />
+    {query !== results?.query && <ConditionStrip query={query} />}
     <main className="mx-auto w-full max-w-3xl flex-1 space-y-8 px-4 py-6">
       <div ref={messageList} aria-live="polite" className="space-y-5 *:scroll-mt-4">
         {messages.map((message, index) => message.role === "user"
@@ -103,10 +103,8 @@ export function ChatPanel({ isAdmin }: { isAdmin?: boolean }) {
           <p role="status" className="flex items-center gap-2 text-lg"><svg className="size-5 flex-none animate-spin motion-reduce:animate-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9" /></svg>검색 중이에요. 10초 정도 걸릴 수 있어요.</p>
         </AssistantBubble>}
       </div>
-      {results && <div className="space-y-6">
-        <ResultsView query={results.query} results={results.results} hotelPricesEnabled saveSearchId={results.shareId} />
-        <ShareButton path={`/s/${results.shareId}`} title="여행 검색 결과" />
-      </div>}
+      {results && <ResultsView query={results.query} results={results.results} hotelPricesEnabled saveSearchId={results.shareId}
+        share={<ShareButton path={`/s/${results.shareId}`} title="여행 검색 결과" />} />}
     </main>
     <form onSubmit={onSubmit} className="sticky bottom-0 border-t border-line bg-card">
       <div className="mx-auto max-w-3xl px-4 py-3">

@@ -8,6 +8,7 @@ import { priceAgeLabel } from "@/lib/saved";
 import { ComboCard } from "@/components/results/ResultsView";
 import { FlightCard, HotelCard, linkClass } from "@/components/results/ResultLists";
 import { ShareButton } from "@/components/results/ShareButton";
+import { PillTabs } from "@/components/ui/PillTabs";
 
 const kinds: { kind: SavedKind; label: string; empty: string }[] = [
   { kind: "combo", label: "추천 조합", empty: "저장한 추천 조합이 없어요." },
@@ -82,10 +83,7 @@ export function SavedTripView({ trip, now, editable }: { trip: SavedTrip; now: s
     </div>
     {editable && <ShareButton path={`/t/${trip.shareId}`} title={`${title} 여행 후보`} />}
     {deleteFailed && <p role="alert" className="text-lg font-medium text-bad">저장 해제하지 못했어요. 다시 시도해 주세요.</p>}
-    <div role="tablist" aria-label="저장한 종류" className="grid auto-cols-fr grid-flow-col gap-1 rounded-full bg-chip p-1">
-      {kinds.map(({ kind, label }) => <button key={kind} type="button" role="tab" id={`${id}-${kind}-tab`} aria-controls={`${id}-${kind}-panel`} aria-selected={tab === kind} onClick={() => setTab(kind)}
-        className={`min-h-12 rounded-full px-2 text-base whitespace-nowrap sm:text-lg ${tab === kind ? "bg-card font-semibold text-ink shadow-sm" : "font-medium text-muted hover:text-ink"}`}>{label} {items.filter((item) => item.kind === kind).length}</button>)}
-    </div>
+    <PillTabs label="저장한 종류" idBase={id} tabs={kinds.map(({ kind, label }) => ({ key: kind, label: `${label} ${items.filter((item) => item.kind === kind).length}` }))} selected={tab} onSelect={setTab} />
     {kinds.map(({ kind, empty }) => {
       const list = items.filter((item) => item.kind === kind);
       return <div key={kind} role="tabpanel" id={`${id}-${kind}-panel`} aria-labelledby={`${id}-${kind}-tab`} hidden={tab !== kind} className="grid gap-4">
