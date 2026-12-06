@@ -52,7 +52,7 @@ export function SaveButton({ searchId, kind, itemKey, ids, setIds }: {
 
   return <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
     <button type="button" aria-pressed={Boolean(savedId)} disabled={busy} onClick={() => { void toggle(); }}
-      className={`flex min-h-12 items-center gap-1.5 rounded-full border px-4 text-lg font-medium ${savedId ? "border-ink bg-ink text-white" : "border-line-strong text-ink hover:border-ink"} disabled:opacity-60`}>
+      className={`flex min-h-12 items-center gap-1.5 rounded-full border px-5 text-lg font-semibold whitespace-nowrap ${savedId ? "border-ink bg-ink text-white" : "border-line-strong text-ink hover:border-ink"} disabled:opacity-60`}>
       <svg width="18" height="18" viewBox="0 0 24 24" fill={savedId ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" /></svg>
       {savedId ? "저장됨" : "저장"}
     </button>

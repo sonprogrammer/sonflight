@@ -77,6 +77,20 @@ describe("ChatPanel", () => {
     expect(scrollIntoView).toHaveBeenLastCalledWith({ block: "start" });
   });
 
+  it("결과가 나오면 조건 카드를 숨기고, 대화를 이어 가면 다시 보여준다", async () => {
+    const chat = vi.fn().mockResolvedValueOnce({ json: async () => results("도쿄") })
+      .mockResolvedValueOnce({ json: async () => ({ type: "question", conversationId: "c1", text: "몇 명이 가세요?", query: { destination: { name: "오사카", airportCodes: ["KIX"] } } }) });
+    vi.stubGlobal("fetch", vi.fn((url: string) => url === "/api/chat" ? chat() : Promise.resolve({ ok: false })));
+    render(<ChatPanel />);
+    send("도쿄 여행");
+    await screen.findByText("검색 결과를 찾았어요. 바로 아래에서 확인해 보세요.");
+    expect(screen.queryByRole("region", { name: "지금까지 들은 조건" })).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "검색 조건" }).nextElementSibling).toContainElement(screen.getByRole("button", { name: "가족에게 공유하기" }));
+    send("오사카로 바꿀래요");
+    await screen.findByText("몇 명이 가세요?");
+    expect(within(screen.getByRole("region", { name: "지금까지 들은 조건" })).getByText("오사카")).toBeInTheDocument();
+  });
+
   it("전송 중에는 버튼을 막고 대기 안내를 보여준다", async () => {
     vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
     render(<ChatPanel />);

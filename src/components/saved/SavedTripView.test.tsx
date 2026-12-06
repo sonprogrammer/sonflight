@@ -42,6 +42,13 @@ describe("SavedTripView (내 저장함)", () => {
     expect(within(cards[0]).getByRole("link", { name: "원래 검색 보기" })).toHaveAttribute("href", "/s/search-a-1234567890");
   });
 
+  it("저장함 탭도 방향키로 옮긴다", () => {
+    render(<SavedTripView trip={trip} now={now} editable />);
+    fireEvent.keyDown(screen.getByRole("tab", { name: "추천 조합 1" }), { key: "ArrowLeft" });
+    expect(screen.getByRole("tab", { name: "숙소 2" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "숙소 2" })).toHaveFocus();
+  });
+
   it("빈 탭은 안내 문구를 보여준다", () => {
     render(<SavedTripView trip={trip} now={now} editable />);
     fireEvent.click(screen.getByRole("tab", { name: "항공권 0" }));
