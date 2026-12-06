@@ -11,5 +11,5 @@ export default async function Home() {
   const access = await getUserAccess(createSupabaseAdminClient(), user.id);
   if (!access?.approved) redirect("/pending");
 
-  return <ChatPanel isAdmin={access.role === "admin"} />;
+  return <ChatPanel />;
 }

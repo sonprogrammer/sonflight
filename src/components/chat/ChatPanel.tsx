@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ChatResponse } from "@/types/chat";
 import type { TripQuery } from "@/types/trip";
 import { newConditionValues } from "@/lib/conditions";
-import { AccountLinks, AppHeader, Logo } from "@/components/layout/AppHeader";
+import { Logo } from "@/components/layout/AppHeader";
 import { HeroShell } from "@/components/layout/HeroShell";
 import { ResultsView } from "@/components/results/ResultsView";
 import { ShareButton } from "@/components/results/ShareButton";
@@ -24,7 +24,7 @@ function AssistantBubble({ children }: { children: React.ReactNode }) {
   </div>;
 }
 
-export function ChatPanel({ isAdmin }: { isAdmin?: boolean }) {
+export function ChatPanel() {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [conversationId, setConversationId] = useState<string>();
@@ -67,7 +67,6 @@ export function ChatPanel({ isAdmin }: { isAdmin?: boolean }) {
 
   if (messages.length === 0) {
     return <HeroShell
-      header={<AppHeader variant="hero"><AccountLinks isAdmin={isAdmin} /></AppHeader>}
       footer="가격은 조회한 시점 기준이에요. 예약과 결제는 각 항공사·숙소 사이트에서 진행돼요."
     >
       <h1 className="text-[clamp(2.25rem,6vw,4.25rem)] leading-[1.15] font-semibold tracking-[-0.03em] text-balance">어디로, 누구와<br /><span className="font-serif text-accent-soft">떠나세요?</span></h1>
@@ -86,8 +85,7 @@ export function ChatPanel({ isAdmin }: { isAdmin?: boolean }) {
     </HeroShell>;
   }
 
-  return <div className="flex min-h-dvh flex-col">
-    <AppHeader variant="bar"><AccountLinks isAdmin={isAdmin} /></AppHeader>
+  return <div className="flex flex-1 flex-col">
     {query !== results?.query && <ConditionStrip query={query} />}
     <main className="mx-auto w-full max-w-3xl flex-1 space-y-8 px-4 py-6">
       <div ref={messageList} aria-live="polite" className="space-y-5 *:scroll-mt-4">

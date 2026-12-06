@@ -3,7 +3,6 @@ import Link from "next/link";
 import { getUserAccess, listUserAccess } from "@/services/supabase/access";
 import { createSupabaseAdminClient } from "@/services/supabase/admin";
 import { createSupabaseServerClient } from "@/services/supabase/server";
-import { AccountLinks, AppHeader } from "@/components/layout/AppHeader";
 import ApprovalButton from "./ApprovalButton";
 
 export default async function AdminUsersPage() {
@@ -16,9 +15,7 @@ export default async function AdminUsersPage() {
   const users = await listUserAccess(admin);
 
   return (
-    <>
-    <AppHeader variant="bar"><AccountLinks /></AppHeader>
-    <main className="mx-auto max-w-3xl space-y-8 px-4 py-8">
+    <main className="mx-auto w-full max-w-3xl space-y-8 px-4 py-8">
       <h1 className="text-3xl font-semibold tracking-[-0.03em]">사용자 관리</h1>
       <Link href="/" className="inline-flex min-h-12 items-center text-lg font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">여행 검색으로 돌아가기</Link>
       <ul className="space-y-4">
@@ -33,6 +30,5 @@ export default async function AdminUsersPage() {
         ))}
       </ul>
     </main>
-    </>
   );
 }
