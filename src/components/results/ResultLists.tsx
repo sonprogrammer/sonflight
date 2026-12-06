@@ -12,10 +12,10 @@ export const linkClass = "inline-flex min-h-12 items-center text-lg font-medium 
 
 export function FlightCard({ flight, footer }: { flight: FlightOffer; footer?: ReactNode }) {
   return <article className={`${cardClass} flex flex-wrap items-end gap-x-4 gap-y-2`}>
-    <div className="min-w-0 flex-[1_1_14rem] space-y-2">
+    <div className="flex min-w-0 flex-[1_1_14rem] flex-col gap-2">
       <h3 className="text-xl font-semibold">{flight.airlines.join(", ")}</h3>
       <p className="text-lg text-body">{flightSummary(flight.outbound)}</p>
-      <p className="text-2xl font-bold tracking-[-0.03em] tabular-nums">왕복 {formatKrw(flight.totalPriceKrw)}</p>
+      <p className="order-first text-2xl font-bold tracking-[-0.03em] tabular-nums">왕복 {formatKrw(flight.totalPriceKrw)}</p>
     </div>
     <a className={`${linkClass} ml-auto`} href={flight.bookingUrl} target="_blank" rel="noopener noreferrer">예약하러 가기</a>
     {footer && <div className="basis-full pt-2">{footer}</div>}
@@ -39,14 +39,16 @@ function hotelLink(hotel: HotelOffer) {
 
 export function HotelCard({ hotel, query, hotelPricesEnabled, footer }: { hotel: HotelOffer; query: TripQuery; hotelPricesEnabled: boolean; footer?: ReactNode }) {
   return <article className={`${cardClass} flex flex-wrap items-end gap-x-4 gap-y-2`}>
-    <div className="min-w-0 flex-[1_1_14rem] space-y-2">
+    <div className="flex min-w-0 flex-[1_1_14rem] flex-col gap-2">
       {/* Step 8 requires a lazy native image for hotel thumbnails. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {hotel.thumbnailUrl && <img src={hotel.thumbnailUrl} alt="" width={160} height={120} loading="lazy" className="h-[120px] w-[160px] rounded-2xl object-cover" />}
+      {hotel.thumbnailUrl && <img src={hotel.thumbnailUrl} alt="" width={160} height={120} loading="lazy" className="order-first h-[120px] w-[160px] rounded-2xl object-cover" />}
       <h3 className="text-xl font-semibold">{hotel.name}</h3>
       {(hotel.hotelClass !== undefined || hotel.rating !== undefined) && <p className="text-base text-muted">{hotel.hotelClass !== undefined && `${hotel.hotelClass}성급`}{hotel.hotelClass !== undefined && hotel.rating !== undefined && " · "}{hotel.rating !== undefined && `평점 ${hotel.rating}${hotel.reviewCount !== undefined ? ` (리뷰 ${hotel.reviewCount.toLocaleString("ko-KR")}개)` : ""}`}</p>}
-      <p className="text-lg text-body">1박 {formatKrw(hotel.pricePerNightKrw)}</p>
-      <p className="text-2xl font-bold tracking-[-0.03em] tabular-nums">총 {formatKrw(hotel.totalPriceKrw)}</p>
+      <p className="order-first flex flex-wrap items-baseline gap-x-2">
+        <strong className="text-2xl font-bold tracking-[-0.03em] tabular-nums">총 {formatKrw(hotel.totalPriceKrw)}</strong>
+        <span className="text-base text-muted">(1박 {formatKrw(hotel.pricePerNightKrw)})</span>
+      </p>
     </div>
     {hotelPricesEnabled && hotel.propertyToken && query.departDate && query.returnDate && query.adults && query.destination
       ? <HotelPrices token={hotel.propertyToken} query={query} actions={hotelLink(hotel)} />

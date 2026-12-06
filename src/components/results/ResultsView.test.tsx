@@ -90,6 +90,34 @@ describe("ResultsView", () => {
     expect(screen.getByText("조건에 맞는 숙소가 없어요.")).toBeInTheDocument();
   });
 
+  it("항공권·숙소 카드는 제목보다 가격을 먼저 보여준다", () => {
+    render(<ResultsView query={query} results={results} hotelPricesEnabled={false} />);
+    fireEvent.click(screen.getByRole("tab", { name: "항공권 1" }));
+    expect(screen.getByText("왕복 850,000원")).toHaveClass("order-first");
+    fireEvent.click(screen.getByRole("tab", { name: "숙소 1" }));
+    const hotelPrice = screen.getByText("총 300,000원").parentElement!;
+    expect(hotelPrice).toHaveClass("order-first");
+    expect(hotelPrice).toHaveTextContent("총 300,000원(1박 100,000원)");
+  });
+
+  it("방향키·Home·End로 탭을 옮기고 선택한 탭에만 Tab 키가 멈춘다", () => {
+    render(<ResultsView query={query} results={results} hotelPricesEnabled={false} />);
+    const [combos, flights, hotels] = screen.getAllByRole("tab");
+    expect([combos, flights, hotels].map((tab) => tab.tabIndex)).toEqual([0, -1, -1]);
+    fireEvent.keyDown(combos, { key: "ArrowRight" });
+    expect(flights).toHaveAttribute("aria-selected", "true");
+    expect(flights).toHaveFocus();
+    expect([combos, flights, hotels].map((tab) => tab.tabIndex)).toEqual([-1, 0, -1]);
+    fireEvent.keyDown(flights, { key: "End" });
+    expect(hotels).toHaveFocus();
+    fireEvent.keyDown(hotels, { key: "ArrowRight" });
+    expect(combos).toHaveFocus();
+    fireEvent.keyDown(combos, { key: "ArrowLeft" });
+    expect(hotels).toHaveFocus();
+    fireEvent.keyDown(hotels, { key: "Home" });
+    expect(combos).toHaveAttribute("aria-selected", "true");
+  });
+
   it("숙소 예약 사이트별 가격을 내부 API에서 조회해 펼친다", async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => [{ source: "예약 사이트", totalPriceKrw: 290000, url: "https://example.com/book" }] });
     vi.stubGlobal("fetch", fetchMock);
