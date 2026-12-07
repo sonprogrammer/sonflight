@@ -118,6 +118,7 @@ export async function handleChatTurn(
 
   const results: SearchResults = { flights, hotels, combos: buildCombos(flights, hotels, query), searchedAt: now.toISOString() };
   const shareId = await createSearch(deps.db, { userId: input.userId, query, results });
+  conversation.lastSearchId = shareId;
   const conversationId = await finish("검색 결과를 찾았어요.");
   return { type: "results", conversationId, query, shareId, results };
 }

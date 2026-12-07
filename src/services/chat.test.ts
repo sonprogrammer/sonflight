@@ -70,7 +70,7 @@ describe("handleChatTurn", () => {
     expect(deps.hotels.searchHotels).toHaveBeenCalledWith({ query: "도쿄  호텔", checkIn: "2026-12-27", checkOut: "2026-12-30", adults: 2 });
     expect(setCache).toHaveBeenCalledTimes(2);
     expect(createSearch).toHaveBeenCalledWith(db, expect.objectContaining({ userId: "u", results: expect.objectContaining({ combos: expect.any(Array) }) }));
-    expect(saveConversation).toHaveBeenCalledWith(db, expect.objectContaining({ messages: expect.arrayContaining([{ role: "assistant", content: "검색 결과를 찾았어요." }]) }));
+    expect(saveConversation).toHaveBeenCalledWith(db, expect.objectContaining({ lastSearchId: "share-1", messages: expect.arrayContaining([{ role: "assistant", content: "검색 결과를 찾았어요." }]) }));
   });
 
   it("uses cached results after consuming usage", async () => {
@@ -93,13 +93,14 @@ describe("handleChatTurn", () => {
   });
 
   it("stops at the daily limit before reading cache or calling providers", async () => {
-    vi.mocked(getConversation).mockResolvedValue({ id: "c", userId: "u", query: ready, messages: [] });
+    vi.mocked(getConversation).mockResolvedValue({ id: "c", userId: "u", query: ready, messages: [], lastSearchId: "earlier" });
     vi.mocked(tryConsumeUsage).mockResolvedValue(false);
     const deps = setup({});
     expect(await handleChatTurn(deps, { userId: "u", conversationId: "c", message: "검색" })).toMatchObject({ type: "error", text: "오늘 검색 횟수(20회)를 모두 사용했어요. 내일 다시 이용해 주세요." });
     expect(getCache).not.toHaveBeenCalled();
     expect(deps.flights.searchFlights).not.toHaveBeenCalled();
     expect(saveConversation).toHaveBeenCalledOnce();
+    expect(saveConversation).toHaveBeenCalledWith(db, expect.objectContaining({ lastSearchId: "earlier" }));
   });
 
   it("returns a safe extraction error and saves the conversation", async () => {

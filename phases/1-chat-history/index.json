@@ -1,0 +1,32 @@
+{
+  "project": "tour",
+  "phase": "1-chat-history",
+  "steps": [
+    {
+      "step": 0,
+      "name": "history-data",
+      "status": "completed",
+      "started_at": "2026-12-07T12:12:32+0900",
+      "summary": "supabase/migrations/0005_conversation_history.sql, src/lib/history.ts, src/services/supabase/repo.ts에 대화 기록 저장·목록·만료 정리를 추가",
+      "completed_at": "2026-12-07T12:15:41+0900"
+    },
+    {
+      "step": 1,
+      "name": "history-page",
+      "status": "completed",
+      "started_at": "2026-12-07T12:15:41+0900",
+      "summary": "src/components/history/ConversationList.tsx와 src/app/(member)/history/page.tsx에 대화 기록 목록 화면을 추가하고 MemberNav 메뉴를 연결",
+      "completed_at": "2026-12-07T12:18:38+0900"
+    },
+    {
+      "step": 2,
+      "name": "resume-chat",
+      "status": "completed",
+      "started_at": "2026-12-07T12:18:38+0900",
+      "summary": "src/app/(member)/page.tsx와 src/components/chat/ChatPanel.tsx에 대화·마지막 검색 결과 복원 및 대화 URL 유지를 추가",
+      "completed_at": "2026-12-07T12:22:10+0900"
+    }
+  ],
+  "created_at": "2026-12-07T12:12:32+0900",
+  "completed_at": "2026-12-07T12:22:11+0900"
+}

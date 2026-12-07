@@ -14,6 +14,7 @@ describe("MemberNav", () => {
     const nav = within(screen.getByRole("navigation", { name: "메뉴" }));
     expect(nav.getByRole("link", { name: "검색" })).toHaveAttribute("href", "/");
     expect(nav.getByRole("link", { name: "저장함" })).toHaveAttribute("href", "/saved");
+    expect(nav.getByRole("link", { name: "대화 기록" })).toHaveAttribute("href", "/history");
     expect(nav.queryByRole("link", { name: "사용자 관리" })).not.toBeInTheDocument();
     const form = nav.getByRole("button", { name: "로그아웃" }).closest("form");
     expect(form).toHaveAttribute("action", "/auth/signout");
@@ -25,6 +26,7 @@ describe("MemberNav", () => {
   it.each([
     ["/", "검색"],
     ["/saved", "저장함"],
+    ["/history", "대화 기록"],
     ["/admin/users", "사용자 관리"],
   ])("%s에서는 %s 메뉴만 현재 페이지로 표시한다", (path, name) => {
     pathname.value = path;

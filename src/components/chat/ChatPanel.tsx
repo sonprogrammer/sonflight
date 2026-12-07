@@ -13,6 +13,7 @@ import { ConditionStrip } from "./ConditionStrip";
 const examples = ["다음주 일본 여행 3박 4일 일정", "3월에 오사카, 혼자, 80만원", "설 연휴에 다낭, 가족 4명"];
 
 type Message = { role: "user" | "assistant"; text: string; stamps?: string[] };
+type Initial = { conversationId: string; messages: { role: "user" | "assistant"; text: string }[]; query: TripQuery; results: Extract<ChatResponse, { type: "results" }> | null };
 
 function AssistantBubble({ children }: { children: React.ReactNode }) {
   return <div className="flex items-start gap-2.5">
@@ -24,12 +25,12 @@ function AssistantBubble({ children }: { children: React.ReactNode }) {
   </div>;
 }
 
-export function ChatPanel() {
+export function ChatPanel({ initial }: { initial?: Initial }) {
   const [input, setInput] = useState("");
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [conversationId, setConversationId] = useState<string>();
-  const [query, setQuery] = useState<TripQuery>();
-  const [results, setResults] = useState<Extract<ChatResponse, { type: "results" }> | null>(null);
+  const [messages, setMessages] = useState<Message[]>(initial?.messages ?? []);
+  const [conversationId, setConversationId] = useState<string | undefined>(initial?.conversationId);
+  const [query, setQuery] = useState<TripQuery | undefined>(initial?.query);
+  const [results, setResults] = useState<Extract<ChatResponse, { type: "results" }> | null>(initial?.results ?? null);
   const [loading, setLoading] = useState(false);
   const messageList = useRef<HTMLDivElement>(null);
 
@@ -46,7 +47,10 @@ export function ChatPanel() {
     try {
       const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message, ...(conversationId ? { conversationId } : {}) }) });
       const data: ChatResponse = await response.json();
-      if (data.conversationId) setConversationId(data.conversationId);
+      if (data.conversationId) {
+        if (!conversationId) window.history.replaceState(null, "", "/?c=" + data.conversationId);
+        setConversationId(data.conversationId);
+      }
       const stamps = data.type === "error" ? undefined : newConditionValues(query, data.query);
       if (data.type !== "error") setQuery(data.query);
       setMessages((current) => [...current, { role: "assistant", text: data.type === "results" ? "검색 결과를 찾았어요. 바로 아래에서 확인해 보세요." : data.text, stamps }]);
@@ -65,7 +69,7 @@ export function ChatPanel() {
   const onSubmit = (event: React.FormEvent) => { event.preventDefault(); void send(); };
   const label = <label htmlFor="trip-input" className="sr-only">여행 조건 입력</label>;
 
-  if (messages.length === 0) {
+  if (messages.length === 0 && !initial) {
     return <HeroShell
       footer="가격은 조회한 시점 기준이에요. 예약과 결제는 각 항공사·숙소 사이트에서 진행돼요."
     >
@@ -86,7 +90,7 @@ export function ChatPanel() {
   }
 
   return <div className="flex flex-1 flex-col">
-    {query !== results?.query && <ConditionStrip query={query} />}
+    {(!results || JSON.stringify(query) !== JSON.stringify(results.query)) && <ConditionStrip query={query} />}
     <main className="mx-auto w-full max-w-3xl flex-1 space-y-8 px-4 py-6">
       <div ref={messageList} aria-live="polite" className="space-y-5 *:scroll-mt-4">
         {messages.map((message, index) => message.role === "user"
