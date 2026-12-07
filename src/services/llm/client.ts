@@ -1,7 +1,12 @@
 import OpenAI from "openai";
 
+export interface JsonSchema {
+  name: string;
+  schema: Record<string, unknown>;
+}
+
 export interface ChatCompleter {
-  completeJson(system: string, user: string): Promise<string>;
+  completeJson(system: string, user: string, schema: JsonSchema): Promise<string>;
 }
 
 export function createLlmClient(env?: { baseUrl: string; apiKey: string; model: string }): ChatCompleter {
@@ -14,11 +19,11 @@ export function createLlmClient(env?: { baseUrl: string; apiKey: string; model: 
 
   const client = new OpenAI({ baseURL: baseUrl, apiKey });
   return {
-    async completeJson(system, user) {
+    async completeJson(system, user, schema) {
       const response = await client.chat.completions.create({
         model,
         temperature: 0,
-        response_format: { type: "json_object" },
+        response_format: { type: "json_schema", json_schema: { ...schema, strict: true } },
         messages: [{ role: "system", content: system }, { role: "user", content: user }],
       });
       const content = response.choices[0]?.message.content;

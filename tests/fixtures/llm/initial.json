@@ -1,5 +1,35 @@
 {
-  "destination": { "name": "도쿄", "airportCodes": ["NRT", "HND"] },
+  "intent": "trip",
+  "reply": null,
+  "destination": {
+    "kind": "city",
+    "name": "도쿄",
+    "airportCodes": [
+      "NRT",
+      "HND"
+    ],
+    "cities": []
+  },
+  "origin": null,
+  "departure": {
+    "kind": "period",
+    "year": null,
+    "month": 12,
+    "day": null,
+    "weekOffset": null,
+    "weekday": null,
+    "part": "late"
+  },
+  "returnDate": null,
+  "nights": null,
   "adults": 2,
-  "budget": { "amountKrw": 2000000 }
+  "budget": {
+    "amountKrw": 2000000,
+    "scope": null
+  },
+  "hotelArea": null,
+  "directOnly": null,
+  "nightsDelta": null,
+  "shiftDays": null,
+  "clear": []
 }

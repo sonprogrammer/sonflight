@@ -1,0 +1,16 @@
+{
+  "intent": "trip",
+  "reply": null,
+  "destination": null,
+  "origin": null,
+  "departure": null,
+  "returnDate": null,
+  "nights": null,
+  "adults": null,
+  "budget": null,
+  "hotelArea": null,
+  "directOnly": null,
+  "nightsDelta": 1,
+  "shiftDays": null,
+  "clear": []
+}

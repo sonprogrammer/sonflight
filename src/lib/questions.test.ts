@@ -6,6 +6,17 @@ describe("buildQuestion", () => {
     expect(buildQuestion(["destination", "origin"], {})).toBe("어디로 가시나요?");
   });
 
+  it("asks for a city with suggestions when only the country is known", () => {
+    expect(buildQuestion(["destination"], { destinationCountry: { name: "일본", cities: ["도쿄", "오사카", "후쿠오카"] } }))
+      .toBe("일본 어느 도시로 가시나요? 도쿄, 오사카, 후쿠오카 중에 골라주세요.");
+    expect(buildQuestion(["destination"], { destinationCountry: { name: "일본", cities: [] } })).toBe("일본 어느 도시로 가시나요?");
+  });
+
+  it("asks for the departure day within a remembered range", () => {
+    expect(buildQuestion(["dates"], { dateHint: { from: "2026-12-14", to: "2026-12-20" }, nights: 3 }))
+      .toBe("12월 14일~20일 중 며칠에 출발하시나요?");
+  });
+
   it("asks for nights when only the departure is known", () => {
     expect(buildQuestion(["dates"], { departDate: "2026-12-30" })).toBe("며칠 묵으실 예정인가요?");
   });

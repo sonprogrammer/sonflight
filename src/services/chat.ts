@@ -5,9 +5,10 @@ import type { Conversation, SearchResults } from "@/types/store";
 import { buildCacheKey } from "@/lib/cache-key";
 import { buildCombos } from "@/lib/combine";
 import { buildQuestion } from "@/lib/questions";
-import { getMissingFields, mergeTripQuery, resolveDates, validateDates } from "@/lib/trip-query";
+import { getMissingFields, validateDates } from "@/lib/trip-query";
+import { applyTurn } from "@/lib/trip-turn";
 import type { ChatCompleter } from "./llm/client";
-import { ExtractError, extractTripPatch } from "./llm/extract";
+import { ExtractError, extractTripTurn } from "./llm/extract";
 import { ProviderError, type FlightProvider, type HotelProvider } from "./providers/types";
 import { createSearch, getCache, getConversation, saveConversation, setCache, tryConsumeUsage } from "./supabase/repo";
 
@@ -42,11 +43,11 @@ export async function handleChatTurn(
     return saved.id!;
   }
 
+  let recommendation: string | null = null;
   try {
-    const patch = await extractTripPatch(deps.llm, { currentQuery: conversation.query, history, message: input.message, today });
-    const merged = mergeTripQuery(conversation.query, patch);
-    if (typeof patch.nights === "number" && patch.returnDate === undefined) delete merged.returnDate;
-    conversation.query = resolveDates(merged);
+    const turn = await extractTripTurn(deps.llm, { currentQuery: conversation.query, history, message: input.message, today });
+    conversation.query = applyTurn(conversation.query, turn, today);
+    if (turn.intent === "recommend") recommendation = turn.reply;
   } catch (error) {
     if (!(error instanceof ExtractError)) throw error;
     const text = "말씀을 잘 이해하지 못했어요. 다시 한번 말씀해 주시겠어요?";
@@ -64,6 +65,10 @@ export async function handleChatTurn(
       delete conversation.query.nights;
     }
     return { type: "question", conversationId: await finish(dateError), text: dateError, query: conversation.query };
+  }
+
+  if (recommendation) {
+    return { type: "question", conversationId: await finish(recommendation), text: recommendation, query: conversation.query };
   }
 
   const missing = getMissingFields(conversation.query);

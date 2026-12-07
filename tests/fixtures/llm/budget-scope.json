@@ -1,3 +1,19 @@
 {
-  "budget": { "amountKrw": 2000000, "scope": "flight_hotel_total" }
+  "intent": "trip",
+  "reply": null,
+  "destination": null,
+  "origin": null,
+  "departure": null,
+  "returnDate": null,
+  "nights": null,
+  "adults": null,
+  "budget": {
+    "amountKrw": 2000000,
+    "scope": "flight_hotel_total"
+  },
+  "hotelArea": null,
+  "directOnly": null,
+  "nightsDelta": null,
+  "shiftDays": null,
+  "clear": []
 }
