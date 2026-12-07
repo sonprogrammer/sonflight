@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const items = [
   { href: "/", label: "검색" },
   { href: "/saved", label: "저장함" },
+  { href: "/history", label: "대화 기록" },
   { href: "/admin/users", label: "사용자 관리", adminOnly: true },
 ];
 
