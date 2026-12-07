@@ -14,6 +14,39 @@ function send(text: string) {
 const results = (destination: string) => ({ type: "results", conversationId: "c1", shareId: "s1", query: { destination: { name: destination, airportCodes: ["NRT"] } }, results: { flights: [], hotels: [], combos: [], searchedAt: "2026-12-05T05:30:00Z" } });
 
 describe("ChatPanel", () => {
+  it("shows the conversation screen for an empty restored conversation", () => {
+    render(<ChatPanel initial={{ conversationId: "c1", messages: [], query: {}, results: null }} />);
+    expect(screen.queryByRole("heading", { name: /떠나세요/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "보내기" })).toBeInTheDocument();
+  });
+  it("restores messages and results without showing the hero", () => {
+    const saved = results("도쿄");
+    render(<ChatPanel initial={{ conversationId: "c1", messages: [{ role: "user", text: "도쿄 여행" }, { role: "assistant", text: "검색 결과를 찾았어요. 바로 아래에서 확인해 보세요." }], query: saved.query, results: saved as never }} />);
+    expect(screen.getByText("도쿄 여행")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "검색 조건" })).toHaveTextContent("도쿄");
+    expect(screen.queryByRole("heading", { name: /떠나세요/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "지금까지 들은 조건" })).not.toBeInTheDocument();
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: "start" });
+  });
+
+  it("sends the restored conversation ID on the next turn", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ json: async () => ({ type: "question", conversationId: "c1", text: "언제 출발하시나요?", query: {} }) });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<ChatPanel initial={{ conversationId: "c1", messages: [{ role: "user", text: "도쿄 여행" }], query: {}, results: null }} />);
+    send("내일이요");
+    await screen.findByText("언제 출발하시나요?");
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ conversationId: "c1", message: "내일이요" });
+  });
+
+  it("puts the first conversation ID in the URL without navigation", async () => {
+    const replaceState = vi.spyOn(window.history, "replaceState");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ json: async () => ({ type: "question", conversationId: "c1", text: "언제 출발하시나요?", query: {} }) }));
+    render(<ChatPanel />);
+    send("도쿄 여행");
+    await screen.findByText("언제 출발하시나요?");
+    expect(replaceState).toHaveBeenCalledWith(null, "", "/?c=c1");
+    replaceState.mockRestore();
+  });
   it("대화 전에는 첫 화면을 보여주고 예시를 누르면 입력창에 채운다", () => {
     render(<ChatPanel />);
     expect(screen.getByRole("heading", { level: 1, name: /떠나세요/ })).toBeInTheDocument();
