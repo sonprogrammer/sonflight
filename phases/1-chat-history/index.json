@@ -2,8 +2,23 @@
   "project": "tour",
   "phase": "1-chat-history",
   "steps": [
-    { "step": 0, "name": "history-data", "status": "pending" },
-    { "step": 1, "name": "history-page", "status": "pending" },
-    { "step": 2, "name": "resume-chat", "status": "pending" }
-  ]
+    {
+      "step": 0,
+      "name": "history-data",
+      "status": "completed",
+      "started_at": "2026-12-07T12:12:32+0900",
+      "summary": "supabase/migrations/0005_conversation_history.sql, src/lib/history.ts, src/services/supabase/repo.ts에 대화 기록 저장·목록·만료 정리를 추가"
+    },
+    {
+      "step": 1,
+      "name": "history-page",
+      "status": "pending"
+    },
+    {
+      "step": 2,
+      "name": "resume-chat",
+      "status": "pending"
+    }
+  ],
+  "created_at": "2026-12-07T12:12:32+0900"
 }

@@ -6,6 +6,16 @@ export interface Conversation {
   userId: string;
   query: TripQuery;
   messages: { role: "user" | "assistant"; content: string }[];
+  lastSearchId?: string;
+  updatedAt?: string;
+}
+
+export interface ConversationSummary {
+  id: string;
+  query: TripQuery;
+  lastMessage: string;
+  hasResults: boolean;
+  updatedAt: string;
 }
 
 export interface SearchResults {
