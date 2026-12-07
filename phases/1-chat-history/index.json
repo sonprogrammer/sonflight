@@ -1,0 +1,9 @@
+{
+  "project": "tour",
+  "phase": "1-chat-history",
+  "steps": [
+    { "step": 0, "name": "history-data", "status": "pending" },
+    { "step": 1, "name": "history-page", "status": "pending" },
+    { "step": 2, "name": "resume-chat", "status": "pending" }
+  ]
+}
