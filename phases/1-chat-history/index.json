@@ -15,7 +15,8 @@
       "name": "history-page",
       "status": "completed",
       "started_at": "2026-12-07T12:15:41+0900",
-      "summary": "src/components/history/ConversationList.tsx와 src/app/(member)/history/page.tsx에 대화 기록 목록 화면을 추가하고 MemberNav 메뉴를 연결"
+      "summary": "src/components/history/ConversationList.tsx와 src/app/(member)/history/page.tsx에 대화 기록 목록 화면을 추가하고 MemberNav 메뉴를 연결",
+      "completed_at": "2026-12-07T12:18:38+0900"
     },
     {
       "step": 2,
