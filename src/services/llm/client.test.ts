@@ -21,19 +21,21 @@ describe("createLlmClient", () => {
     expect(() => createLlmClient({ baseUrl: "url", apiKey: "key", model: "" })).toThrow("LLM_MODEL");
   });
 
-  it("sends JSON mode at temperature zero to the configured model", async () => {
+  it("sends a strict JSON schema at temperature zero to the configured model", async () => {
     sdk.create.mockResolvedValue({ choices: [{ message: { content: '{"adults":2}' } }] });
     const client = createLlmClient({ baseUrl: "https://llm.example/v1", apiKey: "test-key", model: "test-model" });
-    expect(await client.completeJson("system", "user")).toBe('{"adults":2}');
+    const schema = { name: "trip_turn", schema: { type: "object" } };
+    expect(await client.completeJson("system", "user", schema)).toBe('{"adults":2}');
     expect(sdk.constructor).toHaveBeenCalledWith({ baseURL: "https://llm.example/v1", apiKey: "test-key" });
     expect(sdk.create).toHaveBeenCalledWith({
-      model: "test-model", temperature: 0, response_format: { type: "json_object" },
+      model: "test-model", temperature: 0,
+      response_format: { type: "json_schema", json_schema: { name: "trip_turn", schema: { type: "object" }, strict: true } },
       messages: [{ role: "system", content: "system" }, { role: "user", content: "user" }],
     });
   });
 
   it("rejects a response without text", async () => {
     sdk.create.mockResolvedValue({ choices: [{ message: { content: null } }] });
-    await expect(createLlmClient({ baseUrl: "url", apiKey: "key", model: "model" }).completeJson("s", "u")).rejects.toThrow("LLM 응답");
+    await expect(createLlmClient({ baseUrl: "url", apiKey: "key", model: "model" }).completeJson("s", "u", { name: "n", schema: {} })).rejects.toThrow("LLM 응답");
   });
 });

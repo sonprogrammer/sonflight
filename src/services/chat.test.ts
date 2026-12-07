@@ -2,7 +2,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import initial from "../../tests/fixtures/llm/initial.json";
 import dates from "../../tests/fixtures/llm/dates.json";
-import scope from "../../tests/fixtures/llm/budget-scope.json";
+import nextWeekJapan from "../../tests/fixtures/llm/next-week-japan.json";
+import recommend from "../../tests/fixtures/llm/recommend.json";
+import oneMoreNight from "../../tests/fixtures/llm/one-more-night.json";
+import emptyTurn from "../../tests/fixtures/llm/empty-turn.json";
 import type { ChatCompleter } from "./llm/client";
 import type { TripQuery } from "@/types/trip";
 import { ProviderError, type FlightProvider, type HotelProvider } from "./providers/types";
@@ -21,10 +24,14 @@ const admin = {} as SupabaseClient;
 const origin = { name: "인천", airportCodes: ["ICN"] };
 const flight = { id: "f", airlines: ["항공"], outbound: { departAirport: "ICN", departTime: "09:00", arriveAirport: "NRT", arriveTime: "11:00", durationMinutes: 120, stops: 0 }, totalPriceKrw: 500000, bookingUrl: "https://example.com/flight" };
 const hotel = { id: "h", name: "호텔", pricePerNightKrw: 100000, totalPriceKrw: 300000 };
-const ready: TripQuery = { ...initial, ...dates, budget: { amountKrw: scope.budget.amountKrw, scope: "flight_hotel_total" }, origin, returnDate: "2026-12-30" };
+const tokyo = { name: "도쿄", airportCodes: ["NRT", "HND"] };
+const ready: TripQuery = {
+  destination: tokyo, adults: 2, budget: { amountKrw: 2000000, scope: "flight_hotel_total" }, origin,
+  departDate: "2026-12-27", nights: 3, returnDate: "2026-12-30",
+};
 
-function setup(patch: object = initial, date = "2026-12-05T00:00:00.000Z") {
-  const llm: ChatCompleter = { completeJson: vi.fn().mockResolvedValue(JSON.stringify(patch)) };
+function setup(turn: object = initial, date = "2026-12-05T00:00:00.000Z") {
+  const llm: ChatCompleter = { completeJson: vi.fn().mockResolvedValue(JSON.stringify({ ...emptyTurn, ...turn })) };
   const flights: FlightProvider = { searchFlights: vi.fn().mockResolvedValue([flight]) };
   const hotels: HotelProvider = { searchHotels: vi.fn().mockResolvedValue([hotel]), getHotelPrices: vi.fn() };
   return { llm, flights, hotels, db, admin, now: () => new Date(date), dailyLimit: 20 };
@@ -41,20 +48,21 @@ describe("handleChatTurn", () => {
     vi.mocked(createSearch).mockResolvedValue("share-1");
   });
 
-  it("asks for dates and saves the user and assistant messages without searching", async () => {
+  it("asks for the day within a remembered range and saves the messages without searching", async () => {
     const deps = setup();
-    const result = await handleChatTurn(deps, { userId: "u", message: "도쿄 둘이 예산 200만원" });
-    expect(result).toMatchObject({ type: "question", conversationId: "conversation-1", text: "언제 출발해서 언제 돌아오시나요?" });
+    const result = await handleChatTurn(deps, { userId: "u", message: "12월 말 도쿄 둘이 예산 200만원" });
+    const text = "12월 21일~31일 중 며칠에 출발하시나요?";
+    expect(result).toMatchObject({ type: "question", conversationId: "conversation-1", text, query: { dateHint: { from: "2026-12-21", to: "2026-12-31" } } });
     expect(saveConversation).toHaveBeenCalledWith(db, expect.objectContaining({ messages: [
-      { role: "user", content: "도쿄 둘이 예산 200만원" },
-      { role: "assistant", content: "언제 출발해서 언제 돌아오시나요?" },
+      { role: "user", content: "12월 말 도쿄 둘이 예산 200만원" },
+      { role: "assistant", content: text },
     ] }));
     expect(tryConsumeUsage).not.toHaveBeenCalled();
     expect(deps.flights.searchFlights).not.toHaveBeenCalled();
   });
 
   it("asks for budget scope after the date answer when other fields are present", async () => {
-    vi.mocked(getConversation).mockResolvedValue({ id: "c", userId: "u", query: { ...initial, origin }, messages: [] });
+    vi.mocked(getConversation).mockResolvedValue({ id: "c", userId: "u", query: { destination: tokyo, adults: 2, budget: { amountKrw: 2000000 }, origin }, messages: [] });
     const result = await handleChatTurn(setup(dates), { userId: "u", conversationId: "c", message: "12월 27일부터 3박" });
     expect(result).toMatchObject({ type: "question", conversationId: "c", query: { returnDate: "2026-12-30" } });
     expect(result.type === "question" && result.text).toContain("어디까지 포함인가요?");
@@ -92,6 +100,44 @@ describe("handleChatTurn", () => {
     expect(deps.hotels.searchHotels).toHaveBeenCalledWith(expect.objectContaining({ checkOut: "2026-12-29" }));
   });
 
+  it("asks for a city and remembers the week and nights for 다음주 3박 4일 일본", async () => {
+    const deps = setup(nextWeekJapan, "2026-12-07T00:00:00.000Z");
+    const result = await handleChatTurn(deps, { userId: "u", message: "다음주 3박 4일 일본" });
+    expect(result).toMatchObject({
+      type: "question",
+      text: "일본 어느 도시로 가시나요? 도쿄, 오사카, 후쿠오카, 삿포로 중에 골라주세요.",
+      query: { destinationCountry: { name: "일본" }, dateHint: { from: "2026-12-14", to: "2026-12-20" }, nights: 3 },
+    });
+    if (result.type === "question") expect(result.query.departDate).toBeUndefined();
+    expect(tryConsumeUsage).not.toHaveBeenCalled();
+  });
+
+  it("answers a recommendation request with the LLM reply and keeps the mentioned conditions", async () => {
+    const deps = setup(recommend);
+    const result = await handleChatTurn(deps, { userId: "u", message: "12월 말에 일본 가려는데 어디 갈지 추천해줘" });
+    expect(result).toMatchObject({
+      type: "question", text: recommend.reply,
+      query: { destinationCountry: { name: "일본", cities: ["삿포로", "오사카", "후쿠오카"] }, dateHint: { from: "2026-12-21", to: "2026-12-31" } },
+    });
+    expect(saveConversation).toHaveBeenCalledWith(db, expect.objectContaining({ messages: expect.arrayContaining([{ role: "assistant", content: recommend.reply }]) }));
+    expect(tryConsumeUsage).not.toHaveBeenCalled();
+  });
+
+  it("does not search on a recommendation turn even when the conditions are ready", async () => {
+    vi.mocked(getConversation).mockResolvedValue({ id: "c", userId: "u", query: ready, messages: [] });
+    const result = await handleChatTurn(setup({ intent: "recommend", reply: "추천 답변" }), { userId: "u", conversationId: "c", message: "다른 데도 추천해줘" });
+    expect(result).toMatchObject({ type: "question", text: "추천 답변" });
+    expect(tryConsumeUsage).not.toHaveBeenCalled();
+  });
+
+  it("adds a night for 하루 더 and searches with the new checkout", async () => {
+    vi.mocked(getConversation).mockResolvedValue({ id: "c", userId: "u", query: ready, messages: [] });
+    const deps = setup(oneMoreNight);
+    const result = await handleChatTurn(deps, { userId: "u", conversationId: "c", message: "하루 더 있을래" });
+    expect(result).toMatchObject({ type: "results", query: { nights: 4, returnDate: "2026-12-31" } });
+    expect(deps.hotels.searchHotels).toHaveBeenCalledWith(expect.objectContaining({ checkOut: "2026-12-31" }));
+  });
+
   it("stops at the daily limit before reading cache or calling providers", async () => {
     vi.mocked(getConversation).mockResolvedValue({ id: "c", userId: "u", query: ready, messages: [], lastSearchId: "earlier" });
     vi.mocked(tryConsumeUsage).mockResolvedValue(false);
@@ -120,7 +166,7 @@ describe("handleChatTurn", () => {
 
   it("clears a past departure and asks for a corrected date", async () => {
     vi.mocked(getConversation).mockResolvedValue({ id: "c", userId: "u", query: ready, messages: [] });
-    const result = await handleChatTurn(setup({ departDate: "2026-12-01" }), { userId: "u", conversationId: "c", message: "12월 1일 출발" });
+    const result = await handleChatTurn(setup({ departure: { ...nextWeekJapan.departure, kind: "date", weekOffset: null, year: 2026, month: 12, day: 1 } }), { userId: "u", conversationId: "c", message: "12월 1일 출발" });
     expect(result).toMatchObject({ type: "question", text: "출발일은 과거일 수 없습니다." });
     if (result.type === "question") expect(result.query.departDate).toBeUndefined();
     expect(tryConsumeUsage).not.toHaveBeenCalled();

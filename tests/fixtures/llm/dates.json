@@ -1,4 +1,24 @@
 {
-  "departDate": "2026-12-27",
-  "nights": 3
+  "intent": "trip",
+  "reply": null,
+  "destination": null,
+  "origin": null,
+  "departure": {
+    "kind": "date",
+    "year": null,
+    "month": 12,
+    "day": 27,
+    "weekOffset": null,
+    "weekday": null,
+    "part": null
+  },
+  "returnDate": null,
+  "nights": 3,
+  "adults": null,
+  "budget": null,
+  "hotelArea": null,
+  "directOnly": null,
+  "nightsDelta": null,
+  "shiftDays": null,
+  "clear": []
 }

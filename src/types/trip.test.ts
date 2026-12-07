@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { tripQueryPatchSchema, tripQuerySchema } from "./trip";
+import { tripQuerySchema } from "./trip";
 
 describe("trip query schemas", () => {
   it("accepts a valid trip and rejects invalid dates", () => {
@@ -23,10 +23,5 @@ describe("trip query schemas", () => {
     ]) {
       expect(tripQuerySchema.safeParse(value).success).toBe(false);
     }
-  });
-
-  it("accepts null to clear a patch field and validates non-null values", () => {
-    expect(tripQueryPatchSchema.safeParse({ destination: null, budget: null }).success).toBe(true);
-    expect(tripQueryPatchSchema.safeParse({ adults: 10 }).success).toBe(false);
   });
 });

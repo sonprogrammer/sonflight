@@ -1,0 +1,34 @@
+{
+  "intent": "trip",
+  "reply": null,
+  "destination": {
+    "kind": "country",
+    "name": "일본",
+    "airportCodes": [],
+    "cities": [
+      "도쿄",
+      "오사카",
+      "후쿠오카",
+      "삿포로"
+    ]
+  },
+  "origin": null,
+  "departure": {
+    "kind": "week",
+    "year": null,
+    "month": null,
+    "day": null,
+    "weekOffset": 1,
+    "weekday": null,
+    "part": null
+  },
+  "returnDate": null,
+  "nights": 3,
+  "adults": null,
+  "budget": null,
+  "hotelArea": null,
+  "directOnly": null,
+  "nightsDelta": null,
+  "shiftDays": null,
+  "clear": []
+}

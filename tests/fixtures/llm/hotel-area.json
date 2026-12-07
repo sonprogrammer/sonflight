@@ -1,3 +1,16 @@
 {
-  "hotelArea": "신주쿠"
+  "intent": "trip",
+  "reply": null,
+  "destination": null,
+  "origin": null,
+  "departure": null,
+  "returnDate": null,
+  "nights": null,
+  "adults": null,
+  "budget": null,
+  "hotelArea": "신주쿠",
+  "directOnly": null,
+  "nightsDelta": null,
+  "shiftDays": null,
+  "clear": []
 }

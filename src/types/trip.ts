@@ -17,6 +17,10 @@ export interface TripQuery {
   budget?: { amountKrw: number; scope?: BudgetScope };
   hotelArea?: string;
   directOnly?: boolean;
+  /** "다음주", "12월 말"처럼 범위로만 말한 출발 시기. 출발일이 정해지면 지운다. */
+  dateHint?: { from: string; to: string };
+  /** "일본"처럼 나라만 말했을 때. 도시가 정해지면 지운다. */
+  destinationCountry?: { name: string; cities: string[] };
 }
 
 export type TripQueryPatch = { [K in keyof TripQuery]?: TripQuery[K] | null };
@@ -32,6 +36,9 @@ const budgetSchema = z.object({
   scope: z.enum(["flight_hotel_total", "trip_total", "per_person"]).optional(),
 });
 
+const dateHintSchema = z.object({ from: dateSchema, to: dateSchema });
+const countrySchema = z.object({ name: z.string(), cities: z.array(z.string()) });
+
 const queryShape = {
   destination: placeSchema.optional(),
   origin: placeSchema.optional(),
@@ -42,17 +49,8 @@ const queryShape = {
   budget: budgetSchema.optional(),
   hotelArea: z.string().optional(),
   directOnly: z.boolean().optional(),
+  dateHint: dateHintSchema.optional(),
+  destinationCountry: countrySchema.optional(),
 };
 
 export const tripQuerySchema: z.ZodType<TripQuery> = z.object(queryShape);
-export const tripQueryPatchSchema: z.ZodType<TripQueryPatch> = z.object({
-  destination: placeSchema.nullable().optional(),
-  origin: placeSchema.nullable().optional(),
-  departDate: dateSchema.nullable().optional(),
-  returnDate: dateSchema.nullable().optional(),
-  nights: z.number().int().min(1).nullable().optional(),
-  adults: z.number().int().min(1).max(9).nullable().optional(),
-  budget: budgetSchema.nullable().optional(),
-  hotelArea: z.string().nullable().optional(),
-  directOnly: z.boolean().nullable().optional(),
-});

@@ -1,0 +1,33 @@
+{
+  "intent": "recommend",
+  "reply": "12월 말 일본이라면 이런 곳을 추천해요.\n- 삿포로: 눈 덮인 겨울 풍경과 온천을 즐기기 좋아요.\n- 오사카: 먹거리가 많고 연말 분위기가 활기차요.\n- 후쿠오카: 비행시간이 짧아 짧은 일정에 알맞아요.\n어디로 가실지 알려주세요.",
+  "destination": {
+    "kind": "country",
+    "name": "일본",
+    "airportCodes": [],
+    "cities": [
+      "삿포로",
+      "오사카",
+      "후쿠오카"
+    ]
+  },
+  "origin": null,
+  "departure": {
+    "kind": "period",
+    "year": null,
+    "month": 12,
+    "day": null,
+    "weekOffset": null,
+    "weekday": null,
+    "part": "late"
+  },
+  "returnDate": null,
+  "nights": null,
+  "adults": null,
+  "budget": null,
+  "hotelArea": null,
+  "directOnly": null,
+  "nightsDelta": null,
+  "shiftDays": null,
+  "clear": []
+}
